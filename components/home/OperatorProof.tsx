@@ -8,7 +8,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import { NavyBackdrop } from '@/components/motion/NavyBackdrop';
 import { useScrub } from '@/components/motion/useScrub';
-import { DURATION, EASE_OUT, SETTLE } from '@/lib/motion';
+import { EASE_OUT, SETTLE } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 // Figures and career details come from the approved Team page bios. Keep them in step with those bios.
@@ -66,8 +66,10 @@ const RECORDS = [
 
 const format = (n: number) => Math.round(n).toLocaleString('en-IN');
 
-// A number that counts up from zero the first time it scrolls into view, and counts in again, briefly, each time
-// it is picked (`replay` goes up by one).
+// A number that counts up from zero the first time it scrolls into view, and counts up again each time it is picked
+// (`replay` goes up by one). Both run at a pace the eye can follow: a figure that snaps to its value reads as rushed.
+const FIRST_COUNT = 1.6;
+const REPLAY_COUNT = 1.2;
 function CountUp({ value, prefix, suffix, replay }: { value: number; prefix: string; suffix: string; replay: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.6 });
@@ -77,8 +79,8 @@ function CountUp({ value, prefix, suffix, replay }: { value: number; prefix: str
   useEffect(() => {
     if (!inView || reduceMotion) return;
     const controls = replay
-      ? animate(value * 0.6, value, { duration: DURATION.base, ease: EASE_OUT, onUpdate: setShown })
-      : animate(0, value, { duration: 0.8, ease: EASE_OUT, onUpdate: setShown });
+      ? animate(0, value, { duration: REPLAY_COUNT, ease: EASE_OUT, onUpdate: setShown })
+      : animate(0, value, { duration: FIRST_COUNT, ease: EASE_OUT, onUpdate: setShown });
     return () => controls.stop();
   }, [inView, reduceMotion, value, replay]);
 

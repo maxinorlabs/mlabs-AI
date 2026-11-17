@@ -14,6 +14,7 @@ import {
 } from 'motion/react';
 import { ArrowUpRight, Plus, X } from 'lucide-react';
 import { SectionHeader } from '@/components/home/SectionHeader';
+import type { TextPart } from '@/components/motion/RevealText';
 import { NavyBackdrop } from '@/components/motion/NavyBackdrop';
 import { COMING_SOON, SECTOR_PHOTOS, sectors } from '@/lib/sectors';
 import { DURATION, EASE_OUT, SPRING, STAGGER } from '@/lib/motion';
@@ -118,13 +119,24 @@ function SectorPanel({ sector, onClose }: { sector: Sector; onClose: () => void 
   );
 }
 
+// Home's header for the reel. The Sectors page passes its own.
+const HOME_HEADING: TextPart[] = [{ text: "We don't just know your industry. " }, { text: "We've built inside it.", className: 'text-brand' }];
+
 /**
  * The sectors as a reel of tall photo cards. On desktop the section pins and scrolling down glides the reel
  * sideways, each photo drifting inside its frame; a small "Open story" tag follows the pointer over a card.
  * Pointing at a card brings it into focus and dims the rest; opening one grows it into the sector's story.
  * On phones (and for reduced motion) the reel is an ordinary sideways swipe.
  */
-export function SectorStories() {
+export function SectorStories({
+  eyebrow = 'Inside each sector',
+  heading = HOME_HEADING,
+  intro = 'Open a sector to see the problems founders bring us and how we work on them.',
+}: {
+  eyebrow?: string;
+  heading?: TextPart[];
+  intro?: string;
+} = {}) {
   const [focused, setFocused] = useState<number | null>(null);
   const [open, setOpen] = useState<Sector | null>(null);
   const reduceMotion = useReducedMotion();
@@ -178,12 +190,12 @@ export function SectorStories() {
         {/* The title stays put above the reel, so the moving cards never slice it */}
         <div className="relative px-6 md:px-12">
           <SectionHeader
-            eyebrow="Inside each sector"
-            parts={[{ text: "We don't just know your industry. " }, { text: "We've built inside it.", className: 'text-brand' }]}
+            eyebrow={eyebrow}
+            parts={heading}
             className="mx-auto mb-8 w-full max-w-6xl md:mb-[clamp(16px,3.5svh,36px)]"
           >
             <p className="text-pretty text-sm font-light leading-relaxed text-warm-white/60">
-              Open a sector to see the problems founders bring us and how we work on them.
+              {intro}
               {distance > 0 && <span className="mt-2 block text-[11px] font-medium uppercase tracking-[0.22em] text-warm-white/40">Scroll to move along →</span>}
             </p>
           </SectionHeader>
@@ -192,7 +204,7 @@ export function SectorStories() {
         <motion.div
           ref={trackRef}
           style={{ x }}
-          className="relative flex w-full snap-x snap-mandatory scroll-px-6 items-center gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:none] md:w-max md:snap-none md:gap-5 md:overflow-visible md:pb-0 md:pl-[max(3rem,calc((100vw-72rem)/2))] md:pr-12"
+          className="relative flex w-full snap-x snap-mandatory scroll-px-6 items-center gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:none] md:gap-5 md:pb-0 md:motion-safe:w-max md:motion-safe:snap-none md:motion-safe:overflow-visible md:pl-[max(3rem,calc((100vw-72rem)/2))] md:pr-12"
           onMouseLeave={() => setFocused(null)}
         >
           {sectors.map((sector, i) => {

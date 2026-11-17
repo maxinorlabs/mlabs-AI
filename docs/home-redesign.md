@@ -63,6 +63,38 @@ Replaced by the stock photos above. Generated with the Codex CLI image tool at 1
 | public/images/photos/entry-partnership.webp | AI-generated, Codex CLI image tool | Operator working with a founding team in a small D2C warehouse; no legible text or logos |
 | public/images/photos/entry-ai-centre.webp | AI-generated, Codex CLI image tool | Engineering team around a tabletop robotic arm with an abstract node diagram behind; no legible text or logos |
 
+### D2C and Healthcare sub-vertical photos 2026-11-12 (AI-generated, on the sector pages)
+
+The twelve cards in the D2C and Healthcare sub-vertical reels, made and picked the same way as the BFSI set below (two candidates each, Codex CLI image tool, 1024×1536, WebP q88, contact sheet in the real card). Hands, people from behind or no people; no recognisable face, legible text or logo. They depict no real person and must not be captioned or presented as Maxinor staff, clients, founders or real events.
+
+| File | Source | Subject |
+|---|---|---|
+| public/images/photos/d2c-food.webp | AI-generated, Codex CLI image tool | Hands placing plain-labelled health-food jars on a supermarket shelf |
+| public/images/photos/d2c-beauty.webp | AI-generated, Codex CLI image tool | Gloved hands filling amber serum bottles in a small-batch cosmetics workroom |
+| public/images/photos/d2c-fashion.webp | AI-generated, Codex CLI image tool | Apparel warehouse, a worker from behind sorting a bin of returned garments |
+| public/images/photos/d2c-home.webp | AI-generated, Codex CLI image tool | Indian home kitchen shelves of copper and steel utensils, ceramics and jars |
+| public/images/photos/d2c-supplements.webp | AI-generated, Codex CLI image tool | Hands tipping capsules from a plain bottle, a glass of water and a pill organiser |
+| public/images/photos/d2c-pet-care.webp | AI-generated, Codex CLI image tool | An indie dog eating from a steel bowl as its owner's hand pours kibble |
+| public/images/photos/healthcare-clinical-saas.webp | AI-generated, Codex CLI image tool | Nurse's hands holding a tablet of abstract patient records at a nurses' station |
+| public/images/photos/healthcare-diagnostics.webp | AI-generated, Codex CLI image tool | Gloved hands loading blood sample tubes into an automated analyser |
+| public/images/photos/healthcare-telemedicine.webp | AI-generated, Codex CLI image tool | Community health worker and an elderly man, both from behind, on a tablet video consultation in a rural home |
+| public/images/photos/healthcare-mental-health.webp | AI-generated, Codex CLI image tool | Hands around a cup of tea beside a journal and a phone showing an abstract breathing circle |
+| public/images/photos/healthcare-medtech.webp | AI-generated, Codex CLI image tool | Gloved hands assembling a pulse oximeter on a clean workbench |
+| public/images/photos/healthcare-public-health.webp | AI-generated, Codex CLI image tool | An ASHA worker from behind carrying a vaccine carrier down a village lane |
+
+### BFSI sub-vertical photos 2026-11-12 (AI-generated, on the BFSI sector page)
+
+The six cards in the BFSI page's sub-vertical reel. Unsplash and Pexels blocked automated search, and Openverse had no CC0 or public-domain match, so twelve candidates were generated the same way as `bfsi-bank.webp` (Codex CLI image tool, 1024×1536, WebP q88) and picked from a contact sheet in the real card. Every one shows hands or people from behind, with no recognisable face, legible text or logo. They depict no real person and must not be captioned or presented as Maxinor staff, clients, founders or real events. A Wealthtech candidate showing a close likeness of the BSE tower was rejected, so as not to suggest a link to the exchange.
+
+| File | Source | Subject |
+|---|---|---|
+| public/images/photos/bfsi-lending.webp | AI-generated, Codex CLI image tool | Gold-loan counter at an NBFC branch: gold bangles on a weighing scale, an officer's hands with a loan file, rupee notes |
+| public/images/photos/bfsi-payments.webp | AI-generated, Codex CLI image tool | A hand holding a phone to a QR stand on a fruit cart in an Indian market |
+| public/images/photos/bfsi-insurtech.webp | AI-generated, Codex CLI image tool | Motor insurance surveyor, from behind, photographing a dent on a hatchback's bumper |
+| public/images/photos/bfsi-wealthtech.webp | AI-generated, Codex CLI image tool | Hands holding a phone with an abstract rising portfolio chart, chai and a notebook on a home table |
+| public/images/photos/bfsi-embedded-finance.webp | AI-generated, Codex CLI image tool | Auto-rickshaw driver, from behind, holding a phone with a payment tick; the street ahead |
+| public/images/photos/bfsi-core-banking.webp | AI-generated, Codex CLI image tool | Technician's hands sliding a cash cassette of rupee notes out of an open ATM in a bank lobby |
+
 ### Sector photos replaced 2026-11-04 (AI-generated)
 
 The 2026-11-03 BFSI and Media images below showed a person thinking in front of screens, so neither sector was recognisable at a glance. They were replaced with scenes that name the sector on sight, generated the same way (Codex CLI image tool, 1024×1536, WebP q88). The same rule applies: they depict no real person and must not be captioned or presented as Maxinor staff, clients, founders or real events. `bfsi-risk.webp` and `media-studio.webp` are no longer referenced.

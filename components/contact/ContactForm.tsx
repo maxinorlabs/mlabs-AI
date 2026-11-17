@@ -46,7 +46,18 @@ function fileToBase64(file: File): Promise<string> {
   });
 }
 
-export function ContactForm({ endpoint, compact = false, interest }: { endpoint: string; compact?: boolean; interest?: string }) {
+// `changeHref` is where "Change" next to a prefilled interest leads; null hides it, for a page that has no picker.
+export function ContactForm({
+  endpoint,
+  compact = false,
+  interest,
+  changeHref = compact ? '#entry-points' : '/#entry-points',
+}: {
+  endpoint: string;
+  compact?: boolean;
+  interest?: string;
+  changeHref?: string | null;
+}) {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
@@ -248,7 +259,7 @@ export function ContactForm({ endpoint, compact = false, interest }: { endpoint:
           </h2>
         </div>}
 
-        {interest && <motion.div key={interest} initial={{ opacity: 0, y: RISE }} animate={{ opacity: 1, y: 0 }} transition={revealTransition} className="mb-5 flex items-center justify-between gap-4 rounded-xl bg-navy/[0.04] px-3 py-3 text-sm"><p>Interested in <strong className="font-semibold">{interest}</strong></p><Link href={compact ? '#entry-points' : '/#entry-points'} className="shrink-0 underline decoration-navy/30 underline-offset-4 hover:text-brand focus-visible:outline-2 focus-visible:outline-brand">Change</Link></motion.div>}
+        {interest && <motion.div key={interest} initial={{ opacity: 0, y: RISE }} animate={{ opacity: 1, y: 0 }} transition={revealTransition} className="mb-5 flex items-center justify-between gap-4 rounded-xl bg-navy/[0.04] px-3 py-3 text-sm"><p>Interested in <strong className="font-semibold">{interest}</strong></p>{changeHref && <Link href={changeHref} className="shrink-0 underline decoration-navy/30 underline-offset-4 hover:text-brand focus-visible:outline-2 focus-visible:outline-brand">Change</Link>}</motion.div>}
 
         {status === 'error' && (
           <div className="mb-3 border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert" aria-live="assertive">

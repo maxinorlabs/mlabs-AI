@@ -783,8 +783,8 @@ const PAGE_WIDTH = 112;
 const PAGE_GAP = 8;
 const PAGE_SPAN = 0.2;
 
-function Page({ card, i, along, live }: { card: Card; i: number; along: MotionValue<number>; live: MotionValue<number> }) {
-  const start = 0.1 + i * 0.28;
+function Page({ card, i, step, along, live }: { card: Card; i: number; step: number; along: MotionValue<number>; live: MotionValue<number> }) {
+  const start = 0.1 + i * step;
   const turned = useTransform([along, live], ([v, on]: number[]) => mix(1, smooth(clamp((v - start) / PAGE_SPAN, 0, 1)), on));
   const rotateY = useTransform(turned, (t) => -180 * t);
   // A page changes pile while edge-on, when it can't be seen, so the swap in order never shows.
@@ -795,7 +795,7 @@ function Page({ card, i, along, live }: { card: Card; i: number; along: MotionVa
       style={{ rotateY, zIndex, left: PAGE_WIDTH + PAGE_GAP, width: PAGE_WIDTH, transformOrigin: `-${PAGE_GAP / 2}px 50%`, transformStyle: 'preserve-3d' }}
       className={cn('absolute inset-y-0 rounded-lg', SHEET_SHADOW)}
     >
-      <div className={cn(face, FILLS[i])}>
+      <div className={cn(face, FILLS[i % 3])}>
         <Glyph card={card} size="lg" />
         <span className="text-xs font-medium leading-tight">{card.name}</span>
       </div>
@@ -819,6 +819,10 @@ function FlipBook({ cards, px, width, height, live }: Pick<Scrub, 'px' | 'width'
   const pageHeight = useTransform(height, (h) => clamp(h - BOOK_MARGIN * 2, PAGE_HEIGHT, PAGE_TALLEST));
   const along = useTransform([px, width], ([v, w]: number[]) => clamp((v - POINTER_INSET) / Math.max(1, w - POINTER_INSET * 2), 0, 1));
   const outcome = cards[cards.length - 1];
+  // Four steps turn at even intervals across the panel. A longer book packs its pages closer, so the last still
+  // finishes before the far edge.
+  const pages = cards.length - 1;
+  const step = pages <= 3 ? 0.28 : 0.56 / (pages - 1);
   return (
     <div className="absolute inset-0 flex items-center justify-center [perspective:900px]">
       <motion.div className="relative" style={{ width: PAGE_WIDTH * 2 + PAGE_GAP, height: pageHeight }}>
@@ -828,7 +832,7 @@ function FlipBook({ cards, px, width, height, live }: Pick<Scrub, 'px' | 'width'
           <span className="text-xs font-medium leading-tight">{outcome.name}</span>
         </div>
         {cards.slice(0, -1).map((card, i) => (
-          <Page key={card.name} card={card} i={i} along={along} live={live} />
+          <Page key={card.name} card={card} i={i} step={step} along={along} live={live} />
         ))}
       </motion.div>
     </div>
@@ -839,7 +843,7 @@ function FlipBook({ cards, px, width, height, live }: Pick<Scrub, 'px' | 'width'
 // pointer is converted into the book's own units, so the pages turn exactly under it.
 const BOOK_MIN_WIDTH = 260;
 
-function BookStage({ cards, px, live }: Scrub & { cards: Card[] }) {
+export function BookStage({ cards, px, live }: Scrub & { cards: Card[] }) {
   const box = useRef<HTMLDivElement>(null);
   const panelWidth = useMotionValue(320);
   const panelHeight = useMotionValue(144);
@@ -907,10 +911,30 @@ const playPoint = (href: string, v: number, width: number, height: number) => {
   return [(width - 320 * scale) / 2 + (160 + 70 * Math.sin(angle)) * scale, (height - 160 * scale) / 2 + (66 - 70 * Math.cos(angle)) * scale];
 };
 
-// `drawing` swaps in a different panel, for trying options on the lab pages.
-export function Tile({ item, still, column, drawing }: { item: (typeof ITEMS)[number]; still: boolean; column: number; drawing?: (scrub: Scrub) => React.ReactElement }) {
-  const Drawing = drawing ?? (SHOW_PRODUCT_PANELS ? VIGNETTE : FLIP_BOOKS)[item.href];
-  const ref = useRef<HTMLAnchorElement>(null);
+// What a tile shows. Without an `href` the tile is not a link (as on the sector pages), and its panel still answers.
+export type TileItem = { name: string; tagline: string; href?: string };
+
+// `drawing` swaps in a different panel, for trying options on the lab pages and for the sector pages' own books.
+// `tall` fixes the panel at the tall height, so tiles in a row keep level panels however long their text runs.
+// `panelClass` sets the panel's height outright, for a tile shown large (a capability page's opening).
+export function Tile({
+  item,
+  still,
+  column,
+  drawing,
+  tall,
+  panelClass,
+}: {
+  item: TileItem;
+  still: boolean;
+  column: number;
+  drawing?: (scrub: Scrub) => React.ReactElement;
+  tall?: boolean;
+  panelClass?: string;
+}) {
+  const href = item.href ?? '';
+  const Drawing = drawing ?? (SHOW_PRODUCT_PANELS ? VIGNETTE : FLIP_BOOKS)[href];
+  const ref = useRef<HTMLElement>(null);
   const well = useRef<HTMLDivElement>(null);
   const touch = useRef(false);
   const active = useRef(false);
@@ -992,7 +1016,7 @@ export function Tile({ item, still, column, drawing }: { item: (typeof ITEMS)[nu
     if (still || !box) return;
     stopPlaying();
     const at = (v: number) => {
-      const [left, top] = playPoint(item.href, v, box.clientWidth, box.clientHeight);
+      const [left, top] = playPoint(href, v, box.clientWidth, box.clientHeight);
       place(left, top);
     };
     auto.set(1);
@@ -1041,30 +1065,47 @@ export function Tile({ item, still, column, drawing }: { item: (typeof ITEMS)[nu
     place(event.clientX - box.left, event.clientY - box.top);
     enter();
   };
-  const play = (event: React.FocusEvent<HTMLAnchorElement>) => {
+  const play = (event: React.FocusEvent<HTMLElement>) => {
     if (event.currentTarget.matches(':focus-visible')) playOnce();
   };
 
-  return (
-    <Link
-      ref={ref}
-      href={item.href}
-      onFocus={play}
-      className="tile press group/tile flex flex-1 flex-col rounded-2xl border border-navy/[0.08] bg-white p-1.5 transition-[border-color,box-shadow,scale] duration-300 hover:border-navy/20 hover:shadow-[0_22px_44px_-30px_rgba(11,31,59,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:border-navy/20"
-    >
-      <div ref={well} aria-hidden="true" onPointerMove={follow} onPointerLeave={() => leave()} style={PANEL_DOTS} className={cn('relative flex-1 overflow-hidden rounded-xl bg-[#EFF1F3]', TALL_TILES.includes(item.href) ? 'min-h-56' : 'min-h-36')}>
+  const body = (
+    <>
+      <div ref={well} aria-hidden="true" onPointerMove={follow} onPointerLeave={() => leave()} style={PANEL_DOTS} className={cn('relative overflow-hidden rounded-xl bg-[#EFF1F3]', panelClass ?? (tall ? 'h-56 shrink-0' : cn('flex-1', TALL_TILES.includes(href) ? 'min-h-56' : 'min-h-36')))}>
         {Drawing && <Drawing {...scrub} />}
       </div>
-      <div className="flex items-start justify-between gap-3 px-3 pb-2.5 pt-3.5">
+      <div className={cn('flex items-start justify-between gap-3 px-3 pb-2.5 pt-3.5', (tall || panelClass) && 'flex-1')}>
         <div>
           <h3 className="font-display text-[17px] font-medium leading-tight tracking-tight">{item.name}</h3>
           <p className="mt-1 text-pretty text-sm leading-snug text-grey/80">{item.tagline}</p>
         </div>
-        <ArrowUpRight
-          aria-hidden="true"
-          className="mt-0.5 size-4 shrink-0 text-navy/30 transition-[color,translate] duration-300 ease-out group-hover/tile:-translate-y-0.5 group-hover/tile:translate-x-0.5 group-hover/tile:text-brand"
-        />
+        {item.href && (
+          <ArrowUpRight
+            aria-hidden="true"
+            className="mt-0.5 size-4 shrink-0 text-navy/30 transition-[color,translate] duration-300 ease-out group-hover/tile:-translate-y-0.5 group-hover/tile:translate-x-0.5 group-hover/tile:text-brand"
+          />
+        )}
       </div>
+    </>
+  );
+
+  // A tile that leads nowhere keeps the white card and its panel, without the link's hover and press.
+  if (!item.href) {
+    return (
+      <div ref={ref as React.RefObject<HTMLDivElement>} className="tile flex flex-1 flex-col rounded-2xl border border-navy/[0.08] bg-white p-1.5">
+        {body}
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      ref={ref as React.RefObject<HTMLAnchorElement>}
+      href={item.href}
+      onFocus={play}
+      className="tile press group/tile flex flex-1 flex-col rounded-2xl border border-navy/[0.08] bg-white p-1.5 transition-[border-color,box-shadow,scale] duration-300 hover:border-navy/20 hover:shadow-[0_22px_44px_-30px_rgba(11,31,59,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:border-navy/20"
+    >
+      {body}
     </Link>
   );
 }
@@ -1106,26 +1147,51 @@ export function HomeBento() {
           <SectionHeader eyebrow="The T-Shape Advantage" parts={HEADING} />
         )}
 
-        {/* The capabilities, in their three groups */}
-        <div className="grid gap-8 lg:grid-cols-3 lg:gap-5">
-          {GROUPS.map((g, i) => (
-            <Reveal key={g.id} delay={i * STAGGER} className="group/col flex flex-col">
-              <Link
-                href={`/capabilities#${g.id}`}
-                className="mb-3 inline-flex items-center gap-2 self-start text-sm font-medium text-navy/55 transition-colors duration-300 ease-out hover:text-navy group-has-[.tile:is(:hover,:focus-visible)]/col:text-navy"
-              >
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-brand transition-transform duration-300 group-has-[.tile:is(:hover,:focus-visible)]/col:scale-150" />
-                {g.name}
-              </Link>
-              <div className="grid flex-1 gap-4 sm:grid-cols-2 lg:flex lg:flex-col lg:gap-5">
-                {ITEMS.filter((it) => it.group === g.id).map((it) => (
-                  <Tile key={it.name} item={it} still={!!reduceMotion} column={i} />
-                ))}
-              </div>
-            </Reveal>
-          ))}
-        </div>
+        <CapabilityColumns />
       </div>
     </section>
+  );
+}
+
+// What a group column says about itself on the Capabilities page: a line under its label and a link to its venture page.
+export type GroupDetail = { description: string; href: string; cta: string };
+
+// The capabilities in their three groups, each a column of tiles under a small label. On Home the labels lead to the
+// group on the Capabilities page. There, `detail` adds each group's line and a link to its venture page, and each
+// column gets the group's id as its anchor.
+export function CapabilityColumns({ detail }: { detail?: Record<string, GroupDetail> }) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <div className="grid gap-8 lg:grid-cols-3 lg:gap-5">
+      {GROUPS.map((g, i) => {
+        const more = detail?.[g.id];
+        return (
+          <Reveal key={g.id} delay={i * STAGGER} className="group/col flex scroll-mt-24 flex-col" id={more ? g.id : undefined}>
+            <Link
+              href={more ? more.href : `/capabilities#${g.id}`}
+              className="relative before:absolute before:-inset-x-2 before:-inset-y-3 mb-3 inline-flex items-center gap-2 self-start text-sm font-medium text-navy/55 transition-colors duration-300 ease-out hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand group-has-[.tile:is(:hover,:focus-visible)]/col:text-navy"
+            >
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-brand transition-transform duration-300 group-has-[.tile:is(:hover,:focus-visible)]/col:scale-150" />
+              {g.name}
+            </Link>
+            {more && <p className="mb-4 text-pretty text-sm leading-snug text-grey/80 lg:min-h-10">{more.description}</p>}
+            <div className="grid flex-1 gap-4 sm:grid-cols-2 lg:flex lg:flex-col lg:gap-5">
+              {ITEMS.filter((it) => it.group === g.id).map((it) => (
+                <Tile key={it.name} item={it} still={!!reduceMotion} column={i} />
+              ))}
+            </div>
+            {more && (
+              <Link
+                href={more.href}
+                className="press group/more relative before:absolute before:-inset-x-2 before:-inset-y-3 mt-4 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-navy underline decoration-navy/20 underline-offset-4 transition duration-300 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              >
+                {more.cta}
+                <ArrowUpRight aria-hidden="true" className="size-4 transition-transform duration-300 group-hover/more:-translate-y-0.5 group-hover/more:translate-x-0.5" />
+              </Link>
+            )}
+          </Reveal>
+        );
+      })}
+    </div>
   );
 }

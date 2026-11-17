@@ -158,7 +158,7 @@ export function RouteCompass({ here, className = '' }: { here?: Route; className
             tabIndex={-1}
             onMouseEnter={() => setPointed(route.bearing)}
             onMouseLeave={() => setPointed(null)}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.24em] transition-colors duration-300 ${
+            className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border px-3 py-1.5 before:absolute before:-inset-y-1.5 before:inset-x-0 text-[11px] font-bold uppercase tracking-[0.22em] transition-colors duration-300 ${
               lit ? 'border-brand/40 bg-warm-white text-brand' : 'border-transparent text-navy/40 hover:border-navy/15'
             }`}
             style={{ left: `${50 + 58 * Math.cos(rad)}%`, top: `${50 + 58 * Math.sin(rad)}%` }}
