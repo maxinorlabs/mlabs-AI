@@ -21,7 +21,7 @@ export default function Image() {
             <div style={{ width: '5px', height: '72px', background: '#F36F21', borderRadius: '4px', flexShrink: 0, marginTop: '6px' }} />
             <span style={{ fontSize: '62px', fontWeight: 700, color: '#F7F7F5', lineHeight: 1.1, fontFamily: 'sans-serif', letterSpacing: '-0.02em' }}>Empowering SMEs to Scale</span>
           </div>
-          <p style={{ fontSize: '22px', color: 'rgba(247,247,245,0.5)', fontFamily: 'sans-serif', fontWeight: 400, margin: 0, paddingLeft: '25px' }}>Venture-grade execution for India's SME backbone</p>
+          <p style={{ fontSize: '22px', color: 'rgba(247,247,245,0.5)', fontFamily: 'sans-serif', fontWeight: 400, margin: 0, paddingLeft: '25px' }}>Venture-grade execution for India’s SME backbone</p>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <div style={{ display: 'flex', gap: '12px' }}>
