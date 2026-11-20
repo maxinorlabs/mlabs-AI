@@ -2,23 +2,15 @@
 
 import type { ReactNode } from 'react';
 import { useReducedMotion } from 'motion/react';
-import { STEPS } from '@/components/home/capabilitySteps';
-import { BookStage, ITEMS, Tile, type Scrub } from '@/components/home/HomeBento';
+import { ITEMS, Tile } from '@/components/home/HomeBento';
 import { SectionRail, type RailStop } from '@/components/home/SectionRail';
 import { ClosingEnquiry, Faq, LayerStack, Operators, PageHero, PainGrid, ReadingList } from '@/components/inner/InnerSections';
+import { CAPABILITY_BOOKS } from './capabilityBooks';
 import { CAPABILITY_PAGES, type CapabilityPageData } from './capabilityPages';
 
 // One capability page, built from the approved Home sections: the opening with the capability's own flip book, the
 // navy grid of pain points, the stack of cards, the reading list, the operators, the questions and the closing
 // enquiry. Each capability's words live in capabilityPages.ts; the sections live in components/inner.
-
-// Each capability's flip book, made once at load, so its tile never sees a new component type and remounts.
-const BOOKS: Record<string, (scrub: Scrub) => React.ReactElement> = Object.fromEntries(
-  [...Object.entries(STEPS), ...Object.values(CAPABILITY_PAGES).flatMap((page) => (page.steps ? [[page.path, page.steps] as const] : []))].map(([path, cards]) => {
-    const Book = (scrub: Scrub) => <BookStage {...scrub} cards={cards} />;
-    return [path, Book];
-  }),
-);
 
 /* ------------------------------------------------------------------ opening */
 
@@ -33,7 +25,7 @@ function TileVisual({ page }: { page: CapabilityPageData }) {
         item={{ name: home?.name ?? page.name, tagline: home?.tagline ?? page.tagline ?? '' }}
         still={!!reduceMotion}
         column={0}
-        drawing={BOOKS[page.path]}
+        drawing={CAPABILITY_BOOKS[page.path]}
         panelClass="h-72 shrink-0 sm:h-80 lg:h-[min(calc(100svh-17rem),26rem)]"
       />
     </div>

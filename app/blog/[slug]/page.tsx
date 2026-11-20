@@ -1,10 +1,14 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { getPost, extractToc, formatDate, getRelatedPosts } from '@/lib/blog';
 import { authorProfiles } from '@/lib/authors';
-import { RelatedPostsCarousel } from '@/components/RelatedPostsCarousel';
+import { Avatar, InsightBrowser } from '@/components/home/OperatorInsights';
+import { SectionHeader } from '@/components/home/SectionHeader';
+import { ClosingEnquiry } from '@/components/inner/InnerSections';
+import { NavyBackdrop } from '@/components/motion/NavyBackdrop';
 import { TableOfContents } from '@/components/TableOfContents';
+import { toInsight } from '@/lib/insights';
 import { buildSiteUrl, SITE_URL } from '@/lib/site';
 import type { Metadata } from 'next';
 
@@ -63,7 +67,8 @@ export default async function BlogPostPage({ params }: Props) {
   }
 
   const toc = extractToc(post.content);
-  const relatedPosts = getRelatedPosts(slug, post.category);
+  const insight = toInsight(post);
+  const related = getRelatedPosts(slug, post.category).map(toInsight);
   const url = buildSiteUrl(`/blog/${post.slug}`);
   const image = post.coverImage
     ? buildSiteUrl(post.coverImage)
@@ -116,95 +121,103 @@ export default async function BlogPostPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
 
-      <div className="relative bg-warm-white px-6 pt-24 pb-20 md:pt-32 md:pb-28">
-        <div className="pointer-events-none absolute top-0 left-1/2 h-[300px] w-[600px] -translate-x-1/2 rounded-full bg-brand/5 blur-[100px]" />
-
-        <div className="relative z-10 max-w-6xl mx-auto">
-          <Link
-            href="/blog"
-            className="mb-10 inline-flex items-center gap-2 text-sm font-medium text-navy/50 transition-colors hover:text-brand"
-          >
-            ← Back to Blog
-          </Link>
-
-          <div className="flex gap-16">
-            <article className="min-w-0 flex-1 overflow-x-hidden">
-              <header className="mb-10">
-                <div className="mb-4 flex flex-wrap items-center gap-3">
-                  <span className="inline-block rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
-                    {post.category}
+      {/* The root layout already provides <main>. */}
+      <div className="pt-16 font-sans">
+        {/* The header on the hero's paper */}
+        <header className="relative overflow-clip bg-warm-white px-6 pt-10 pb-12 text-navy md:px-12 md:pt-14 md:pb-16">
+          <div
+            aria-hidden="true"
+            className="hero-grid pointer-events-none absolute inset-0 animate-fade"
+            style={{ backgroundImage: 'radial-gradient(rgb(11 31 59 / 0.16) 1px, transparent 1.4px)' }}
+          />
+          <div className="relative z-10 mx-auto w-full max-w-6xl">
+            <Link
+              href="/blog"
+              className="group mb-10 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-navy/60 transition-colors duration-300 hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              <ArrowLeft aria-hidden="true" className="size-4 transition-transform duration-300 group-hover:-translate-x-1" />
+              Back to Blog
+            </Link>
+            <div className="max-w-3xl">
+              <p className="mb-4 flex animate-rise flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium uppercase tracking-[0.22em] tabular-nums text-navy/60">
+                <span className="text-brand">{post.category}</span>
+                <time dateTime={post.date}>{formatDate(post.date)}</time>
+                {post.lastModified && post.lastModified !== post.date && (
+                  <span>
+                    Updated <time dateTime={post.lastModified}>{formatDate(post.lastModified)}</time>
                   </span>
-                  <time dateTime={post.date} className="text-xs text-navy/40">{formatDate(post.date)}</time>
-                  {post.lastModified && post.lastModified !== post.date && (
-                    <span className="text-xs text-navy/30">
-                      Updated <time dateTime={post.lastModified}>{formatDate(post.lastModified)}</time>
-                    </span>
-                  )}
+                )}
+                <span>{insight.minutes} min read</span>
+              </p>
+              <h1 className="animate-rise text-balance font-display text-3xl font-medium leading-[1.05] tracking-tight [animation-delay:120ms] md:text-5xl">
+                {post.title}
+              </h1>
+              <p className="mt-5 animate-rise text-pretty text-lg font-light leading-relaxed text-grey [animation-delay:240ms]">{post.excerpt}</p>
+              <div className="mt-8 flex animate-rise items-center gap-3 border-t border-navy/10 pt-6 [animation-delay:320ms]">
+                <Avatar name={post.author} image={insight.authorImage} size={44} />
+                <span>
                   {authorProfile ? (
                     <a
                       href={authorProfile.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs text-navy/40 transition-colors hover:text-brand"
+                      className="inline-flex items-center gap-1 text-sm font-semibold underline decoration-navy/30 underline-offset-4 transition-colors duration-300 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-brand"
                     >
                       By {post.author}
+                      <ArrowUpRight aria-hidden="true" className="size-3.5" />
                     </a>
                   ) : (
-                    <span className="text-xs text-navy/40">By {post.author}</span>
+                    <span className="text-sm font-semibold">By {post.author}</span>
                   )}
-                </div>
-
-                <h1 className="text-3xl font-display font-medium leading-tight tracking-tight text-navy sm:text-4xl md:text-5xl">
-                  {post.title}
-                </h1>
-
-                <p className="mt-4 text-lg font-light leading-relaxed text-navy/60">
-                  {post.excerpt}
-                </p>
-              </header>
-
-              <div
-                className="prose prose-lg max-w-none
-                  prose-headings:font-display prose-headings:font-medium prose-headings:text-navy prose-headings:tracking-tight
-                  prose-p:text-navy/70 prose-p:font-light prose-p:leading-relaxed
-                  prose-a:text-brand prose-a:no-underline hover:prose-a:underline
-                  prose-strong:text-navy prose-strong:font-semibold
-                  prose-li:text-navy/70 prose-li:font-light
-                  prose-hr:border-navy/10
-                  prose-blockquote:border-l-brand prose-blockquote:text-navy/60
-                  prose-table:text-xs prose-table:md:text-sm
-                  prose-thead:border-b prose-thead:border-navy/20
-                  prose-th:py-2 prose-th:px-3 prose-th:text-left prose-th:font-semibold prose-th:text-navy
-                  prose-td:py-2 prose-td:px-3 prose-td:text-navy/70 prose-td:border-b prose-td:border-navy/10
-                  prose-tr:transition-colors hover:prose-tr:bg-navy/[0.02]
-                  [&_table]:w-full [&_table]:block [&_table]:overflow-x-auto"
-                dangerouslySetInnerHTML={{ __html: post.htmlContent }}
-              />
-
-              <div className="relative mt-16 overflow-hidden rounded-[2rem] border border-navy/10 bg-white p-8 text-center md:p-12 lg:p-16">
-                <div className="pointer-events-none absolute top-0 left-1/2 h-[220px] w-[320px] -translate-x-1/2 rounded-full bg-brand/10 blur-[70px] md:h-[300px] md:w-[600px] md:blur-[80px]" />
-                <div className="relative z-10 mx-auto max-w-2xl">
-                  <h2 className="mb-5 text-3xl font-display font-medium tracking-tight text-navy md:mb-6 md:text-4xl">
-                    Ready to work with Maxinor?
-                  </h2>
-                  <p className="mb-8 text-base font-light leading-relaxed text-navy/70 md:mb-10 md:text-lg">
-                    Whether you&apos;re a founder, investor, or operator, we&apos;d love to hear from you.
-                  </p>
-                  <Link
-                    href="/contact"
-                    className="inline-flex w-full max-w-[280px] items-center justify-center gap-2 rounded-full bg-brand px-8 py-4 text-base font-semibold tracking-wide text-warm-white shadow-[0_0_40px_rgba(243,111,33,0.15)] transition-all duration-300 hover:-translate-y-1 hover:bg-brand/90 hover:shadow-[0_0_60px_rgba(243,111,33,0.3)] sm:w-auto sm:px-10 sm:py-5 sm:text-lg"
-                  >
-                    Get in Touch <ArrowRight className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
-                  </Link>
-                </div>
+                  {insight.authorRole && <span className="block text-xs text-grey">{insight.authorRole}</span>}
+                </span>
               </div>
+            </div>
+          </div>
+        </header>
 
-              <RelatedPostsCarousel posts={relatedPosts} />
-            </article>
-
+        {/* The article, with its headings held beside it on wide screens */}
+        <div className="border-t border-navy/10 bg-warm-white px-6 py-12 md:px-12 md:py-16">
+          <div className="mx-auto flex w-full max-w-6xl gap-16">
+            <article
+              className="prose prose-lg min-w-0 max-w-3xl flex-1 overflow-x-hidden
+                prose-headings:scroll-mt-24 prose-headings:font-display prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-navy
+                prose-p:font-light prose-p:leading-relaxed prose-p:text-navy/80
+                prose-a:text-brand prose-a:underline prose-a:decoration-brand/40 prose-a:underline-offset-4 hover:prose-a:decoration-brand
+                prose-strong:font-semibold prose-strong:text-navy
+                prose-li:font-light prose-li:text-navy/80
+                prose-hr:border-navy/10
+                prose-blockquote:border-l-brand prose-blockquote:font-normal prose-blockquote:text-navy/70
+                prose-table:text-xs prose-table:md:text-sm
+                prose-thead:border-b prose-thead:border-navy/20
+                prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:font-semibold prose-th:text-navy
+                prose-td:border-b prose-td:border-navy/10 prose-td:px-3 prose-td:py-2 prose-td:text-navy/80 prose-td:tabular-nums
+                [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto"
+              dangerouslySetInnerHTML={{ __html: post.htmlContent }}
+            />
             <TableOfContents items={toc} />
           </div>
         </div>
+
+        {/* More from the blog, in Home's list and reading panel */}
+        {related.length > 0 && (
+          <section aria-label="Related Reading" className="relative overflow-clip bg-navy px-6 py-16 text-warm-white md:px-12 md:py-20">
+            <NavyBackdrop />
+            <div className="relative mx-auto w-full max-w-6xl">
+              <SectionHeader eyebrow="Related Reading" parts={[{ text: 'Operator-tested ' }, { text: 'insights.', className: 'text-brand' }]}>
+                <p className="text-pretty text-base font-light leading-relaxed text-warm-white/60">Written by founders and operators who have been in the trenches.</p>
+              </SectionHeader>
+              <InsightBrowser insights={related} marker="related-marker" />
+            </div>
+          </section>
+        )}
+
+        <ClosingEnquiry
+          eyebrow="Get in Touch"
+          heading={[{ text: 'Ready to work with ' }, { text: 'Maxinor?', className: 'text-brand' }]}
+          body="Whether you're a founder, investor, or operator, we'd love to hear from you."
+          bordered={related.length === 0}
+        />
       </div>
     </>
   );

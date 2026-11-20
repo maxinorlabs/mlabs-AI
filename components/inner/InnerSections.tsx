@@ -1,25 +1,27 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { LayoutGroup, motion, useInView, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react';
 import { CompassRing } from '@/components/Compass';
 import { ContactForm } from '@/components/contact/ContactForm';
+import { CAPABILITY_BOOKS, capabilityTagline } from '@/components/capability/capabilityBooks';
+import { Tile } from '@/components/home/HomeBento';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import { NavyBackdrop } from '@/components/motion/NavyBackdrop';
 import { Reveal } from '@/components/motion/Reveal';
 import type { TextPart } from '@/components/motion/RevealText';
 import { useScrub } from '@/components/motion/useScrub';
-import { SETTLE } from '@/lib/motion';
+import { PLAY_THROUGH, SETTLE, STAGGER } from '@/lib/motion';
 import { configuredBasePath, withBasePath } from '@/lib/site-path';
 import { scrollToElement } from '@/lib/smooth-scroll';
 import { PARTNER_FACES } from '@/lib/partners';
 import { getTeamLinkedIn } from '@/lib/team-links';
 import { cn } from '@/lib/utils';
 
-// The sections the inner pages (sectors, capabilities) share, each one an approved Home pattern taking that page's
+// The sections the inner pages (sectors, capabilities, routes, audiences) share, each one an approved Home pattern taking that page's
 // own words. Page-specific sections live with their page.
 
 export const PRIMARY =
@@ -37,7 +39,7 @@ export type Person = { name: string; role: string; bg: string; depth: string; sl
 
 // The headline's words settle up into place one after another, as on Home. Pure CSS and never hidden, so it paints
 // on the first frame.
-function Headline({ parts }: { parts: TextPart[] }) {
+export function Headline({ parts }: { parts: TextPart[] }) {
   let index = 0;
   return (
     <h1 className="text-balance font-display text-[clamp(34px,min(5vw,8svh),64px)] font-medium leading-[1.02] tracking-tight">
@@ -155,17 +157,138 @@ export function QuoteGrid({ eyebrow, heading, items, children }: Heading & { ite
   );
 }
 
-// Where founders get stuck, as ruled cells on the navy grid, three to a row.
+// How long each problem holds the stage while the section plays through once by itself.
+const TOUR = PLAY_THROUGH.duration! * 2;
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+// Where founders get stuck, on the navy grid: the problems as large numbers in a ruled row, and a stage below.
+// Pointing at a number brings its problem onto the stage, with the orange marker sliding across to it. The first time
+// the section is seen it steps through every problem once by itself, a fill under the number showing how long each
+// holds; the visitor's pointer takes over at once. Chosen on 2026-11-20 from the options in app/lab/pain-points.
 export function PainGrid({ eyebrow, heading, items }: Heading & { items: { title: string; body: string }[] }) {
+  const [active, setActive] = useState(0);
+  // Whether the play-through has finished or the visitor has taken over.
+  const [done, setDone] = useState(false);
+  const taken = useRef(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: '0px 0px -35% 0px' });
+  const reduceMotion = useReducedMotion();
+  const id = useId();
+  const touring = inView && !reduceMotion && !done;
+
+  useEffect(() => {
+    if (!inView || reduceMotion || taken.current) return;
+    let step = 0;
+    const timer = window.setInterval(() => {
+      step += 1;
+      if (taken.current || step >= items.length) {
+        window.clearInterval(timer);
+        setDone(true);
+        return;
+      }
+      setActive(step);
+    }, TOUR * 1000);
+    return () => window.clearInterval(timer);
+  }, [inView, reduceMotion, items.length]);
+
+  const pick = (i: number) => {
+    taken.current = true;
+    setDone(true);
+    setActive(i);
+  };
+
   return (
     <InkGrid eyebrow={eyebrow} heading={heading}>
-      <Reveal className="grid gap-px overflow-hidden rounded-2xl border border-white/20 bg-white/20 md:grid-cols-3">
-        {items.map((pain) => (
-          <div key={pain.title} className="bg-navy px-6 py-7 sm:px-8 sm:py-8">
-            <h3 className="font-display text-2xl font-medium leading-tight tracking-tight text-warm-white">{pain.title}</h3>
-            <p className="mt-4 text-pretty text-sm leading-relaxed text-warm-white/70">{pain.body}</p>
+      <Reveal>
+        <div ref={ref}>
+          <LayoutGroup id={id}>
+            <div role="tablist" aria-label={eyebrow} className="grid gap-px overflow-hidden rounded-2xl border border-white/20 bg-white/20 md:grid-cols-3">
+              {items.map((pain, i) => (
+                <button
+                  key={pain.title}
+                  type="button"
+                  role="tab"
+                  id={`${id}-tab-${i}`}
+                  aria-selected={active === i}
+                  aria-controls={`${id}-panel-${i}`}
+                  onPointerEnter={(event) => event.pointerType === 'mouse' && pick(i)}
+                  onFocus={() => pick(i)}
+                  onClick={() => pick(i)}
+                  className="press group relative flex items-start gap-5 bg-navy px-6 py-6 text-left transition duration-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand sm:px-8"
+                >
+                  {active === i && <motion.span aria-hidden="true" layoutId="pain-marker" transition={SETTLE} className="absolute inset-x-0 top-0 z-10 h-0.5 bg-brand" />}
+                  {active === i && touring && (
+                    <motion.span
+                      aria-hidden="true"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: TOUR, ease: PLAY_THROUGH.ease }}
+                      className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-warm-white/40"
+                    />
+                  )}
+                  <span
+                    className={cn(
+                      'font-display text-5xl font-medium leading-none tracking-tight tabular-nums transition-colors duration-300',
+                      active === i ? 'text-brand' : 'text-warm-white/25 group-hover:text-warm-white/50',
+                    )}
+                  >
+                    {pad(i + 1)}
+                  </span>
+                  <span
+                    className={cn(
+                      'line-clamp-3 min-w-0 pt-1 font-display text-[17px] font-medium leading-tight tracking-tight transition-colors duration-300',
+                      active === i ? 'text-warm-white' : 'text-warm-white/60',
+                    )}
+                  >
+                    {pain.title}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </LayoutGroup>
+
+          {/* Every problem sits in the same grid cell, so changing the stage is a crossfade with no change in height */}
+          <div className="mt-4 grid overflow-hidden rounded-3xl border border-white/10 bg-white/5">
+            {items.map((pain, i) => (
+              <div
+                key={pain.title}
+                role="tabpanel"
+                id={`${id}-panel-${i}`}
+                aria-labelledby={`${id}-tab-${i}`}
+                aria-hidden={active !== i}
+                className={cn(
+                  'col-start-1 row-start-1 grid gap-8 p-6 transition-[opacity,visibility,translate] duration-300 ease-out sm:p-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:p-12',
+                  active === i ? 'opacity-100' : 'invisible translate-y-2 opacity-0',
+                )}
+              >
+                <div>
+                  <p className={cn(META, 'mb-4 tabular-nums text-warm-white/60')}>
+                    {pad(i + 1)} / {pad(items.length)}
+                  </p>
+                  <h3 className="text-balance font-display text-3xl font-medium leading-[1.05] tracking-tight text-warm-white md:text-5xl">{pain.title}</h3>
+                </div>
+                <div className="flex flex-col justify-end gap-8">
+                  <p className="text-pretty text-base font-light leading-relaxed text-warm-white/70">{pain.body}</p>
+                  <a
+                    href="#get-started"
+                    tabIndex={active === i ? 0 : -1}
+                    onClick={(event) => {
+                      const target = document.getElementById('get-started');
+                      if (!target) return;
+                      event.preventDefault();
+                      scrollToElement(target);
+                    }}
+                    className={cn(PRIMARY, 'self-start')}
+                  >
+                    Start the conversation
+                    <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  </a>
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </Reveal>
     </InkGrid>
   );
@@ -175,6 +298,29 @@ export function PainGrid({ eyebrow, heading, items }: Heading & { items: { title
 
 // A ruled list of questions on native disclosure elements, one open at a time (they share `name`). The open one
 // carries the orange rule and its plus turns to a cross. `dark` sets it on navy.
+export function FaqList({ items, name, dark = false }: { items: { q: string; a: string }[]; name: string; dark?: boolean }) {
+  return (
+    <Reveal className={cn('border-t', dark ? 'border-white/15' : 'border-navy/10')}>
+      {items.map((item, i) => (
+        <details key={item.q} name={name} open={i === 0} className={cn('group relative border-b', dark ? 'border-white/15' : 'border-navy/10')}>
+          <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 bg-brand opacity-0 transition-opacity duration-300 group-open:opacity-100" />
+          <summary
+            className={cn(
+              'press flex cursor-pointer list-none items-start justify-between gap-6 py-5 pl-4 transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden',
+              'hover:text-brand group-open:text-brand',
+            )}
+          >
+            <span className="font-display text-lg font-medium leading-snug md:text-xl">{item.q}</span>
+            <Plus aria-hidden="true" className="mt-1 size-4 shrink-0 transition-transform duration-300 group-open:rotate-45" />
+          </summary>
+          <p className={cn('pb-6 pl-4 pr-10 text-pretty text-base font-light leading-relaxed', dark ? 'text-warm-white/70' : 'text-grey')}>{item.a}</p>
+        </details>
+      ))}
+    </Reveal>
+  );
+}
+
+// The questions as a section: the header held on the left, the list on the right.
 export function Faq({ eyebrow, heading, items, name, dark = false }: Heading & { items: { q: string; a: string }[]; name: string; dark?: boolean }) {
   return (
     <section
@@ -184,23 +330,7 @@ export function Faq({ eyebrow, heading, items, name, dark = false }: Heading & {
       {dark && <NavyBackdrop />}
       <div className="relative mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <SectionHeader eyebrow={eyebrow} parts={heading} className="mb-0 self-start lg:sticky lg:top-24" />
-        <Reveal className={cn('border-t', dark ? 'border-white/15' : 'border-navy/10')}>
-          {items.map((item, i) => (
-            <details key={item.q} name={name} open={i === 0} className={cn('group relative border-b', dark ? 'border-white/15' : 'border-navy/10')}>
-              <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 bg-brand opacity-0 transition-opacity duration-300 group-open:opacity-100" />
-              <summary
-                className={cn(
-                  'press flex cursor-pointer list-none items-start justify-between gap-6 py-5 pl-4 transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden',
-                  'hover:text-brand group-open:text-brand',
-                )}
-              >
-                <span className="font-display text-lg font-medium leading-snug md:text-xl">{item.q}</span>
-                <Plus aria-hidden="true" className="mt-1 size-4 shrink-0 transition-transform duration-300 group-open:rotate-45" />
-              </summary>
-              <p className={cn('pb-6 pl-4 pr-10 text-pretty text-base font-light leading-relaxed', dark ? 'text-warm-white/70' : 'text-grey')}>{item.a}</p>
-            </details>
-          ))}
-        </Reveal>
+        <FaqList items={items} name={name} dark={dark} />
       </div>
     </section>
   );
@@ -532,6 +662,129 @@ export function PlanStack({ eyebrow, heading, items, cta = 'Start the conversati
             <PlanCard key={plan.name} plan={plan} index={i} count={items.length} cta={cta} onPick={onPick} />
           ))}
         </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ capabilities as the Home tiles */
+
+export type CapabilityItem = { href: string; title: string; items: string[] };
+
+// Each capability as its Home tile, with its flip book, under the page's own title, and what it covers on this page
+// listed beneath.
+export function CapabilityTiles({ eyebrow, heading, items }: Heading & { items: CapabilityItem[] }) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <section aria-label={eyebrow} className="bg-warm-white px-6 py-16 text-navy md:px-12 md:py-20">
+      <div className="mx-auto w-full max-w-6xl">
+        <SectionHeader eyebrow={eyebrow} parts={heading} />
+        <div className={cn('grid gap-8 md:grid-cols-2 lg:gap-5', items.length === 3 && 'lg:grid-cols-3', items.length >= 4 && 'lg:grid-cols-4')}>
+          {items.map((engine, i) => (
+            <Reveal key={engine.href} delay={i * STAGGER} className="flex flex-col">
+              <div className="flex">
+                <Tile
+                  item={{ name: engine.title, tagline: capabilityTagline(engine.href), href: engine.href }}
+                  still={!!reduceMotion}
+                  column={i}
+                  drawing={CAPABILITY_BOOKS[engine.href]}
+                  tall
+                />
+              </div>
+              <ul className="mt-5 border-t border-navy/10">
+                {engine.items.map((item) => (
+                  <li key={item} className="flex items-start gap-3 border-b border-navy/[0.06] py-2.5 text-sm leading-snug text-navy/80">
+                    <span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 rotate-45 bg-brand" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ the course */
+
+/** `timeline` is the small label above the step; `note` is an optional labelled line under its detail. */
+export type CourseStep = { phase: string; timeline?: string; detail: string; note?: { label: string; text: string } };
+const COURSE_COLUMNS: Record<number, string> = { 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5' };
+
+// The steps along one line that draws itself once, at the pace of a panel playing through, each step lighting as the
+// line reaches it. Pointing at a step rings it. Across the page on laptops, down a spine on phones.
+export function CourseLine({ eyebrow, heading, steps }: Heading & { steps: CourseStep[] }) {
+  const list = useRef<HTMLOListElement>(null);
+  const inView = useInView(list, { once: true, amount: 0.5 });
+  const reduceMotion = useReducedMotion();
+  const drawn = inView || !!reduceMotion;
+  const [active, setActive] = useState<number | null>(null);
+  const last = Math.max(1, steps.length - 1);
+
+  return (
+    <section aria-label={eyebrow} className="relative overflow-clip bg-navy px-6 py-16 text-warm-white md:px-12 md:py-20">
+      <NavyBackdrop />
+      <div className="relative mx-auto w-full max-w-6xl">
+        <SectionHeader eyebrow={eyebrow} parts={heading} />
+        <motion.ol
+          ref={list}
+          layoutRoot
+          onMouseLeave={() => setActive(null)}
+          className={cn(
+            'relative grid gap-8 before:absolute before:inset-y-0 before:left-2 before:w-px before:bg-white/15 lg:gap-6 lg:before:hidden',
+            COURSE_COLUMNS[steps.length] ?? 'lg:grid-cols-5',
+          )}
+        >
+          {/* The track across the page, and the line that draws along it */}
+          <span aria-hidden="true" className="absolute inset-x-0 top-2 hidden h-px bg-white/15 lg:block" />
+          <motion.span
+            aria-hidden="true"
+            initial={false}
+            animate={{ scaleX: drawn ? 1 : 0 }}
+            transition={reduceMotion ? { duration: 0 } : PLAY_THROUGH}
+            className="absolute inset-x-0 top-2 hidden h-px origin-left bg-brand lg:block"
+          />
+          {steps.map((step, i) => (
+            <li
+              key={step.phase}
+              tabIndex={0}
+              onMouseEnter={() => setActive(i)}
+              onFocus={() => setActive(i)}
+              onBlur={() => setActive(null)}
+              className="group relative flex flex-col pl-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand lg:pl-0"
+            >
+              <span className="absolute left-0 top-0 block size-4 lg:relative lg:mb-6">
+                <span
+                  aria-hidden="true"
+                  style={{ transitionDelay: drawn && !reduceMotion ? `${(PLAY_THROUGH.duration ?? 0) * (i / last)}s` : '0s' }}
+                  className={cn(
+                    'absolute inset-0 rounded-full border-2 border-brand transition-colors duration-300 ease-out',
+                    drawn ? 'bg-brand' : 'bg-navy',
+                  )}
+                />
+                {active === i && <motion.span aria-hidden="true" layoutId={`course-ring-${eyebrow}`} transition={SETTLE} className="absolute -inset-1.5 z-10 rounded-full border border-brand" />}
+              </span>
+              {step.timeline && <p className={cn(META, 'mb-2 tabular-nums text-warm-white/60')}>{step.timeline}</p>}
+              <h3
+                className={cn(
+                  'font-display text-2xl font-medium leading-tight tracking-tight tabular-nums transition-colors duration-300',
+                  active === i ? 'text-brand' : 'text-warm-white',
+                )}
+              >
+                {step.phase}
+              </h3>
+              <p className="mt-3 flex-1 text-pretty text-sm leading-relaxed text-warm-white/70">{step.detail}</p>
+              {step.note && (
+                <p className="mt-5 border-t border-white/15 pt-4">
+                  <span className={cn(META, 'mb-1.5 block text-warm-white/60')}>{step.note.label}</span>
+                  <span className="block text-pretty text-sm font-medium leading-snug text-warm-white">{step.note.text}</span>
+                </p>
+              )}
+            </li>
+          ))}
+        </motion.ol>
       </div>
     </section>
   );

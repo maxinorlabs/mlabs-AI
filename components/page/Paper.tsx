@@ -134,21 +134,23 @@ export const ROUTES = [
 ] as const;
 
 export type Route = (typeof ROUTES)[number]['label'];
+export type CompassPoint = { label: string; href: string; bearing: number };
 
 /**
- * The hero's compass with its three route labels. The needle rests on the page's own route ("you are
- * here"), or on north for a page outside the three routes; pointing at another label swings it there. The labels repeat links found in the navigation,
- * so they stay out of the tab order.
+ * The hero's compass with its labels: the three routes by default, or another set of `points` (the audience pages
+ * put their five audiences round it). The needle rests on the page's own label ("you are here"), or on north for a
+ * page that is none of them; pointing at another label swings it there. The labels repeat links found in the
+ * navigation, so they stay out of the tab order.
  */
-export function RouteCompass({ here, className = '' }: { here?: Route; className?: string }) {
+export function RouteCompass({ here, points = ROUTES, className = '' }: { here?: string; points?: readonly CompassPoint[]; className?: string }) {
   const [pointed, setPointed] = useState<number | null>(null);
-  const home = ROUTES.find((r) => r.label === here)?.bearing ?? null;
+  const home = points.find((r) => r.label === here)?.bearing ?? null;
   const bearing = pointed ?? home;
 
   return (
     <div className={`relative ${className}`}>
       <HeroCompass bearing={bearing} className="relative w-full text-navy" />
-      {ROUTES.map((route) => {
+      {points.map((route) => {
         const rad = ((route.bearing - 90) * Math.PI) / 180;
         const lit = bearing === route.bearing;
         return (

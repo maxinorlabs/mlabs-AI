@@ -22,7 +22,7 @@ export type Insight = {
   authorImage?: string;
 };
 
-function Avatar({ name, image, size }: { name: string; image?: string; size: number }) {
+export function Avatar({ name, image, size }: { name: string; image?: string; size: number }) {
   return (
     <span
       className="relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-[11px] font-semibold text-navy ring-2 ring-white"
@@ -46,7 +46,6 @@ function Avatar({ name, image, size }: { name: string; image?: string; size: num
  * article shows it in the reading panel on the right, with its author. On phones the list stands alone.
  */
 export function OperatorInsights({ insights }: { insights: Insight[] }) {
-  const [active, setActive] = useState(0);
   if (insights.length === 0) return null;
 
   return (
@@ -64,6 +63,22 @@ export function OperatorInsights({ insights }: { insights: Insight[] }) {
         </Link>
       </SectionHeader>
 
+      <InsightBrowser insights={insights} />
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The list and its reading panel, on navy, shared by Home's insights and the blog. `marker` names the orange marker,
+ * so two lists on one page never share one.
+ */
+export function InsightBrowser({ insights, marker = 'insight-marker' }: { insights: Insight[]; marker?: string }) {
+  const [active, setActive] = useState(0);
+  // A shorter list (the blog's filter) can leave the pointed article behind; fall back to the first.
+  const shown = active < insights.length ? active : 0;
+
+  return (
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
         {/* The list */}
         <ol className="border-t border-white/15">
@@ -75,12 +90,12 @@ export function OperatorInsights({ insights }: { insights: Insight[] }) {
                 onFocus={() => setActive(i)}
                 className="press group relative flex items-start gap-4 py-5 pl-4 transition-[scale] duration-300 md:py-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand "
               >
-                {active === i && <motion.span aria-hidden="true" layoutId="insight-marker" transition={SETTLE} className="absolute inset-y-0 left-0 w-0.5 bg-brand" />}
+                {shown === i && <motion.span aria-hidden="true" layoutId={marker} transition={SETTLE} className="absolute inset-y-0 left-0 w-0.5 bg-brand" />}
                 <span className="min-w-0 flex-1">
                   <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.22em] text-warm-white/75">
                     {post.category} · {post.date}
                   </span>
-                  <span className={`block text-lg font-display font-medium leading-snug transition-colors duration-300 md:text-xl ${active === i ? 'text-brand' : 'text-warm-white group-hover:text-brand'}`}>
+                  <span className={`block text-lg font-display font-medium leading-snug transition-colors duration-300 md:text-xl ${shown === i ? 'text-brand' : 'text-warm-white group-hover:text-brand'}`}>
                     {post.title}
                   </span>
                   <span className="mt-2 block text-sm leading-relaxed text-warm-white/70 lg:hidden">{post.excerpt}</span>
@@ -103,7 +118,7 @@ export function OperatorInsights({ insights }: { insights: Insight[] }) {
               key={post.slug}
               className={cn(
                 'col-start-1 row-start-1 flex flex-col transition-[opacity,visibility,translate] duration-300 ease-out',
-                active === i ? 'opacity-100' : 'invisible translate-y-2 opacity-0',
+                shown === i ? 'opacity-100' : 'invisible translate-y-2 opacity-0',
               )}
             >
               <p className="mb-4 border-l-2 border-brand pl-3 text-[11px] font-medium uppercase tracking-[0.22em] text-navy/70">{post.category}</p>
@@ -129,7 +144,5 @@ export function OperatorInsights({ insights }: { insights: Insight[] }) {
           ))}
         </div>
       </div>
-      </div>
-    </section>
   );
 }

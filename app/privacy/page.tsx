@@ -1,3 +1,7 @@
+import type { Metadata } from 'next';
+import { LegalCard, LegalList, LegalPage, LegalSub, MAIL, TEXT } from '@/components/legal/LegalPage';
+import { cn } from '@/lib/utils';
+
 const complianceLaws = [
   'Information Technology Act, 2000',
   'IT (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011',
@@ -172,241 +176,199 @@ const policyUpdates = [
   'Previous versions are archived for reference',
 ];
 
-function PolicyList({ items }: { items: string[] }) {
-  return (
-    <ul className="space-y-3 text-navy/80 text-lg leading-relaxed list-disc pl-6 marker:text-brand">
-      {items.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
-  );
-}
-
-function PolicySection({
-  number,
-  title,
-  children,
-}: {
-  number: string;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="space-y-5">
-      <h2 className="text-2xl md:text-3xl font-display font-medium text-navy">
-        {number}. {title}
-      </h2>
-      <div className="space-y-5">{children}</div>
-    </section>
-  );
-}
+export const metadata: Metadata = {
+  title: 'Privacy Policy',
+  description:
+    'How Maxinor collects, uses, discloses, and safeguards your information when you visit mlabs.co.in or engage our services.',
+};
 
 export default function PrivacyPage() {
   return (
-    <div className="pt-32 pb-32 px-6 bg-warm-white">
-      <div className="max-w-5xl mx-auto">
-        <div className="mb-12 md:mb-16">
-          <h1 className="text-4xl md:text-6xl font-display font-bold tracking-tighter uppercase mb-6">
-            Privacy <span className="text-brand">Policy</span>
-          </h1>
-          <div className="rounded-[2rem] border border-navy/10 bg-white p-8 md:p-10 shadow-sm">
-            <p className="text-sm uppercase tracking-[0.2em] text-brand font-medium mb-3">
-              Last Updated: October 2, 2025
-            </p>
-            <p className="text-lg text-navy/80 leading-relaxed">
-              Maxinor (&quot;we,&quot; &quot;our,&quot; &quot;us&quot;) is committed to protecting your privacy. This
-              Privacy Policy explains how we collect, use, disclose, and safeguard your information when you
-              visit <a href="https://mlabs.co.in" className="text-brand hover:underline">mlabs.co.in</a> or engage
-              our services.
-            </p>
-          </div>
-        </div>
-
-        <div className="space-y-12">
-          <PolicySection number="1" title="Introduction">
-            <p className="text-lg text-navy/80 leading-relaxed">
-              This policy is designed to comply with the following frameworks:
-            </p>
-            <PolicyList items={complianceLaws} />
-          </PolicySection>
-
-          <PolicySection number="2" title="Information We Collect">
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">2.1 Personal Information</h3>
-              <PolicyList items={personalInformation} />
-            </div>
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">2.2 Sensitive Personal Data</h3>
-              <PolicyList items={sensitiveInformation} />
-            </div>
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">2.3 Technical Information</h3>
-              <PolicyList items={technicalInformation} />
-            </div>
-          </PolicySection>
-
-          <PolicySection number="3" title="How We Collect Information">
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">3.1 Direct Collection</h3>
-              <PolicyList items={directCollection} />
-            </div>
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">3.2 Automatic Collection</h3>
-              <PolicyList items={automaticCollection} />
-            </div>
-          </PolicySection>
-
-          <PolicySection number="4" title="Purpose of Data Processing">
-            <p className="text-lg text-navy/80 leading-relaxed">We process your data for the following purposes:</p>
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">4.1 Service Delivery</h3>
-              <PolicyList items={serviceDelivery} />
-            </div>
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">4.2 Business Operations</h3>
-              <PolicyList items={businessOperations} />
-            </div>
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">4.3 Marketing and Communications</h3>
-              <PolicyList items={marketingUses} />
-            </div>
-          </PolicySection>
-
-          <PolicySection number="5" title="Legal Basis for Processing">
-            <PolicyList items={legalBases} />
-          </PolicySection>
-
-          <PolicySection number="6" title="Data Sharing and Disclosure">
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">6.1 Third-Party Service Providers</h3>
-              <PolicyList items={thirdPartyProviders} />
-            </div>
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">6.2 Legal Requirements</h3>
-              <PolicyList items={legalRequirements} />
-            </div>
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">6.3 Business Transfers</h3>
-              <PolicyList items={businessTransfers} />
-            </div>
-          </PolicySection>
-
-          <PolicySection number="7" title="Data Security">
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">7.1 Technical Safeguards</h3>
-              <PolicyList items={technicalSafeguards} />
-            </div>
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">7.2 Organizational Measures</h3>
-              <PolicyList items={organizationalMeasures} />
-            </div>
-          </PolicySection>
-
-          <PolicySection number="8" title="Data Retention">
-            <PolicyList items={retentionRules} />
-          </PolicySection>
-
-          <PolicySection number="9" title="Your Rights (Under DPDP Act 2023)">
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">9.1 Access and Transparency</h3>
-              <PolicyList items={accessRights} />
-            </div>
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">9.2 Correction and Completion</h3>
-              <PolicyList items={correctionRights} />
-            </div>
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">9.3 Erasure and Portability</h3>
-              <PolicyList items={erasureRights} />
-            </div>
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">9.4 Consent Management</h3>
-              <PolicyList items={consentRights} />
-            </div>
-          </PolicySection>
-
-          <PolicySection number="10" title="Grievance Redressal">
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">10.1 Data Protection Officer</h3>
-              <div className="text-lg text-navy/80 leading-relaxed space-y-1">
-                <p>
-                  Contact:{' '}
-                  <a href="mailto:privacy@mlabs.co.in" className="text-brand hover:underline">
-                    privacy@mlabs.co.in
-                  </a>
-                </p>
-                <p>Response time: within 30 days of complaint</p>
-                <p>Escalation: Data Protection Board of India, when established</p>
-              </div>
-            </div>
-            <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-navy">10.2 Complaint Process</h3>
-              <ol className="space-y-3 text-navy/80 text-lg leading-relaxed list-decimal pl-6 marker:text-brand">
-                {grievanceSteps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-            </div>
-          </PolicySection>
-
-          <PolicySection number="11" title="Cross-Border Data Transfers">
-            <PolicyList items={crossBorderTransfers} />
-          </PolicySection>
-
-          <PolicySection number="12" title="Cookies and Tracking Technologies">
-            <p className="text-lg text-navy/80 leading-relaxed">We use cookies for the following purposes:</p>
-            <PolicyList items={cookieUses} />
-            <p className="text-lg text-navy/80 leading-relaxed">
-              Detailed information is available in our Cookie Policy.
-            </p>
-          </PolicySection>
-
-          <PolicySection number="13" title="Children's Privacy">
-            <PolicyList items={childrenPrivacy} />
-          </PolicySection>
-
-          <PolicySection number="14" title="Data Breach Notification">
-            <PolicyList items={breachNotification} />
-          </PolicySection>
-
-          <PolicySection number="15" title="Updates to Privacy Policy">
-            <PolicyList items={policyUpdates} />
-          </PolicySection>
-
-          <PolicySection number="16" title="Contact Information">
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="rounded-[1.5rem] border border-navy/10 bg-white p-6">
-                <h3 className="text-xl font-semibold text-navy mb-3">Data Protection Queries</h3>
-                <div className="text-lg text-navy/80 leading-relaxed space-y-1">
+    <LegalPage
+      title={[{ text: 'Privacy ' }, { text: 'Policy', className: 'text-brand' }]}
+      updated="Last Updated: October 2, 2025"
+      intro={
+        <p>
+          Maxinor (&quot;we,&quot; &quot;our,&quot; &quot;us&quot;) is committed to protecting your privacy. This Privacy Policy explains how we collect,
+          use, disclose, and safeguard your information when you visit{' '}
+          <a href="https://mlabs.co.in" className={MAIL}>
+            mlabs.co.in
+          </a>{' '}
+          or engage our services.
+        </p>
+      }
+      sections={[
+        {
+          title: 'Introduction',
+          body: (
+            <>
+              <p className={TEXT}>This policy is designed to comply with the following frameworks:</p>
+              <LegalList items={complianceLaws} />
+            </>
+          ),
+        },
+        {
+          title: 'Information We Collect',
+          body: (
+            <>
+              <LegalSub title="2.1 Personal Information">
+                <LegalList items={personalInformation} />
+              </LegalSub>
+              <LegalSub title="2.2 Sensitive Personal Data">
+                <LegalList items={sensitiveInformation} />
+              </LegalSub>
+              <LegalSub title="2.3 Technical Information">
+                <LegalList items={technicalInformation} />
+              </LegalSub>
+            </>
+          ),
+        },
+        {
+          title: 'How We Collect Information',
+          body: (
+            <>
+              <LegalSub title="3.1 Direct Collection">
+                <LegalList items={directCollection} />
+              </LegalSub>
+              <LegalSub title="3.2 Automatic Collection">
+                <LegalList items={automaticCollection} />
+              </LegalSub>
+            </>
+          ),
+        },
+        {
+          title: 'Purpose of Data Processing',
+          body: (
+            <>
+              <p className={TEXT}>We process your data for the following purposes:</p>
+              <LegalSub title="4.1 Service Delivery">
+                <LegalList items={serviceDelivery} />
+              </LegalSub>
+              <LegalSub title="4.2 Business Operations">
+                <LegalList items={businessOperations} />
+              </LegalSub>
+              <LegalSub title="4.3 Marketing and Communications">
+                <LegalList items={marketingUses} />
+              </LegalSub>
+            </>
+          ),
+        },
+        { title: 'Legal Basis for Processing', body: <LegalList items={legalBases} /> },
+        {
+          title: 'Data Sharing and Disclosure',
+          body: (
+            <>
+              <LegalSub title="6.1 Third-Party Service Providers">
+                <LegalList items={thirdPartyProviders} />
+              </LegalSub>
+              <LegalSub title="6.2 Legal Requirements">
+                <LegalList items={legalRequirements} />
+              </LegalSub>
+              <LegalSub title="6.3 Business Transfers">
+                <LegalList items={businessTransfers} />
+              </LegalSub>
+            </>
+          ),
+        },
+        {
+          title: 'Data Security',
+          body: (
+            <>
+              <LegalSub title="7.1 Technical Safeguards">
+                <LegalList items={technicalSafeguards} />
+              </LegalSub>
+              <LegalSub title="7.2 Organizational Measures">
+                <LegalList items={organizationalMeasures} />
+              </LegalSub>
+            </>
+          ),
+        },
+        { title: 'Data Retention', body: <LegalList items={retentionRules} /> },
+        {
+          title: 'Your Rights (Under DPDP Act 2023)',
+          body: (
+            <>
+              <LegalSub title="9.1 Access and Transparency">
+                <LegalList items={accessRights} />
+              </LegalSub>
+              <LegalSub title="9.2 Correction and Completion">
+                <LegalList items={correctionRights} />
+              </LegalSub>
+              <LegalSub title="9.3 Erasure and Portability">
+                <LegalList items={erasureRights} />
+              </LegalSub>
+              <LegalSub title="9.4 Consent Management">
+                <LegalList items={consentRights} />
+              </LegalSub>
+            </>
+          ),
+        },
+        {
+          title: 'Grievance Redressal',
+          body: (
+            <>
+              <LegalSub title="10.1 Data Protection Officer">
+                <div className={cn(TEXT, 'space-y-1')}>
+                  <p>
+                    Contact:{' '}
+                    <a href="mailto:privacy@mlabs.co.in" className={MAIL}>
+                      privacy@mlabs.co.in
+                    </a>
+                  </p>
+                  <p>Response time: within 30 days of complaint</p>
+                  <p>Escalation: Data Protection Board of India, when established</p>
+                </div>
+              </LegalSub>
+              <LegalSub title="10.2 Complaint Process">
+                <LegalList items={grievanceSteps} ordered />
+              </LegalSub>
+            </>
+          ),
+        },
+        { title: 'Cross-Border Data Transfers', body: <LegalList items={crossBorderTransfers} /> },
+        {
+          title: 'Cookies and Tracking Technologies',
+          body: (
+            <>
+              <p className={TEXT}>We use cookies for the following purposes:</p>
+              <LegalList items={cookieUses} />
+              <p className={TEXT}>Detailed information is available in our Cookie Policy.</p>
+            </>
+          ),
+        },
+        { title: "Children's Privacy", body: <LegalList items={childrenPrivacy} /> },
+        { title: 'Data Breach Notification', body: <LegalList items={breachNotification} /> },
+        { title: 'Updates to Privacy Policy', body: <LegalList items={policyUpdates} /> },
+        {
+          title: 'Contact Information',
+          body: (
+            <>
+              <div className="grid gap-4 md:grid-cols-2 lg:gap-5">
+                <LegalCard title="Data Protection Queries">
                   <p>
                     Email:{' '}
-                    <a href="mailto:privacy@mlabs.co.in" className="text-brand hover:underline">
+                    <a href="mailto:privacy@mlabs.co.in" className={MAIL}>
                       privacy@mlabs.co.in
                     </a>
                   </p>
                   <p>Subject: Privacy Policy Inquiry</p>
                   <p>Response time: 72 hours</p>
-                </div>
-              </div>
-              <div className="rounded-[1.5rem] border border-navy/10 bg-white p-6">
-                <h3 className="text-xl font-semibold text-navy mb-3">General Contact</h3>
-                <div className="text-lg text-navy/80 leading-relaxed space-y-1">
+                </LegalCard>
+                <LegalCard title="General Contact">
                   <p>
                     Email:{' '}
-                    <a href="mailto:contact@mlabs.co.in" className="text-brand hover:underline">
+                    <a href="mailto:contact@mlabs.co.in" className={MAIL}>
                       contact@mlabs.co.in
                     </a>
                   </p>
                   <p>Phone: +91 98119 96965</p>
-                </div>
+                </LegalCard>
               </div>
-            </div>
-            <p className="text-base text-navy/60 italic">
-              This Privacy Policy is effective as of October 2, 2025 and supersedes all previous versions.
-            </p>
-          </PolicySection>
-        </div>
-      </div>
-    </div>
+              <p className="text-sm leading-snug text-grey/80">This Privacy Policy is effective as of October 2, 2025 and supersedes all previous versions.</p>
+            </>
+          ),
+        },
+      ]}
+    />
   );
 }
