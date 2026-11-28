@@ -21,3 +21,13 @@ export function scrollToElement(el: HTMLElement) {
   const top = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
   window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
 }
+
+// Scrolls to a position on the page, smoothly through Lenis when it is running, otherwise natively.
+export function scrollToY(top: number) {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (instance && !reduceMotion) {
+    instance.scrollTo(top);
+    return;
+  }
+  window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+}

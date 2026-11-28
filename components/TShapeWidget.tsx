@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion, useTransform, type MotionValue } from 'motion/react';
-import { ArrowRight, GraduationCap, Hospital, Landmark, MonitorPlay, Shield, Store } from 'lucide-react';
+import { ArrowRight, GraduationCap, Hospital, Landmark, MonitorPlay, Store } from 'lucide-react';
 import { Reveal } from '@/components/motion/Reveal';
 import { useScrub } from '@/components/motion/useScrub';
 import { EASE_OUT } from '@/lib/motion';
@@ -15,16 +15,18 @@ export const CAPABILITIES = [
   { name: 'Product & Design', href: '/capabilities/product-research', group: 'build' as const },
   { name: 'Brand & Marketing', href: '/capabilities/brand-marketing', group: 'build' as const },
   { name: 'Growth & Revenue', href: '/capabilities/growth-revenue', group: 'scale' as const },
-  { name: 'Supply Chain & Operations', href: '/capabilities/operations', group: 'scale' as const },
+  { name: 'Operations & CX', href: '/capabilities/operations', group: 'scale' as const },
+  { name: 'People & Org', href: '/capabilities/talent-culture', group: 'scale' as const },
   { name: 'Finance & Accounting', href: '/capabilities/finance-accounting', group: 'scale' as const },
   { name: 'Venture Capital', href: '/capabilities/venture-capital', group: 'invest' as const },
   { name: 'M&A', href: '/capabilities/mergers-acquisitions', group: 'invest' as const },
+  { name: 'Legal & Compliance', href: '/capabilities/legal', group: 'invest' as const },
 ];
 
 export const GROUPS = [
   { id: 'build', name: 'Build', span: 3 },
-  { id: 'scale', name: 'Scale', span: 3 },
-  { id: 'invest', name: 'Invest', span: 2 },
+  { id: 'scale', name: 'Scale', span: 4 },
+  { id: 'invest', name: 'Invest', span: 3 },
 ] as const;
 
 const GROUP_STYLE: Record<string, { bg: string; text: string }> = {
@@ -39,7 +41,6 @@ export const SECTORS = [
   { name: 'BFSI', href: '/sectors/bfsi', icon: Landmark },
   { name: 'Media', href: '/sectors/media', icon: MonitorPlay },
   { name: 'Education', href: '/sectors/education', icon: GraduationCap },
-  { name: 'Defence', href: '/sectors/defence', icon: Shield },
 ];
 
 // The T builds with the scroll position (and unbuilds when scrolling back): the capability bar wipes in
@@ -205,7 +206,7 @@ export function TShapeWidget({ variant = 'home', fullBleed = false }: { variant?
                   >
                     {g.name}
                   </Link>
-                  <div className={`grid gap-0.5 ${g.span === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
+                  <div className={`grid gap-0.5 ${g.span === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}>
                     {CAPABILITIES.filter((c) => c.group === g.id).map((cap) => {
                       const style = GROUP_STYLE[cap.group];
                       return (

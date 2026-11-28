@@ -7,6 +7,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { BookStage, Tile, type Scrub } from '@/components/home/HomeBento';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import { SectionRail, type RailStop } from '@/components/home/SectionRail';
+import { VelocityMarquee } from '@/components/home/VelocityMarquee';
 import {
   CapabilityTiles,
   ClosingEnquiry,
@@ -66,7 +67,7 @@ function BookTiles({ page, block }: { page: AudiencePageData; block: Of<'books'>
         <div className={cn('grid gap-4 lg:gap-5', BOOK_COLUMNS[block.items.length] ?? 'lg:grid-cols-3')}>
           {block.items.map((item, i) => (
             <Reveal key={item.title} delay={(i % columns) * STAGGER} className="flex">
-              <Tile item={{ name: item.title, tagline: item.body }} still={!!reduceMotion} column={i % columns} drawing={books[i]} tall />
+              <Tile item={{ name: item.title, tagline: item.body }} still={!!reduceMotion} column={i % columns} drawing={books[i]} tall autoplay={i === 0} />
             </Reveal>
           ))}
         </div>
@@ -130,6 +131,36 @@ function Reasons({ block }: { block: Of<'reasons'> }) {
   );
 }
 
+/* ------------------------------------------------------------------ the industries strip */
+
+// The industries as Home's band of terms drifting over its ruler, under a small label and a link to every sector.
+// The band is hidden from screen readers, so the names are listed for them too.
+function Industries({ block }: { block: Of<'industries'> }) {
+  return (
+    <section aria-label={block.eyebrow} className="bg-warm-white pt-10 text-navy">
+      <div className="mx-auto mb-4 flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-6 md:px-12 lg:px-0">
+        <p className="flex items-center gap-2 text-sm font-medium text-navy/55">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
+          {block.eyebrow}
+        </p>
+        <Link
+          href={block.link.href}
+          className="group inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-navy underline decoration-navy/20 underline-offset-4 transition-colors duration-300 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        >
+          {block.link.label}
+          <ArrowUpRight aria-hidden="true" className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </Link>
+      </div>
+      <ul className="sr-only">
+        {block.items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <VelocityMarquee items={block.items} label="industries" />
+    </section>
+  );
+}
+
 /* ------------------------------------------------------------------ the page */
 
 const DARK: Block['kind'][] = ['pains', 'course', 'plans', 'audiences', 'reasons'];
@@ -153,6 +184,8 @@ function Section({ page, block, onPick, slots }: { page: AudiencePageData; block
       return <Audiences block={block} />;
     case 'reasons':
       return <Reasons block={block} />;
+    case 'industries':
+      return <Industries block={block} />;
   }
 }
 
@@ -166,7 +199,10 @@ export function AudiencePage({ id, slots = {} }: { id: string; slots?: AudienceS
 
   const rail: RailStop[] = [
     { id: 'top', label: page.audience },
-    ...page.blocks.map((block) => ({ id: block.id, label: block.rail ?? sentence(block.eyebrow), dark: DARK.includes(block.kind) })),
+    // The industries strip is a band between sections, not a section of its own.
+    ...page.blocks
+      .filter((block) => block.kind !== 'industries')
+      .map((block) => ({ id: block.id, label: block.rail ?? sentence(block.eyebrow), dark: DARK.includes(block.kind) })),
     { id: 'questions', label: 'Common questions' },
     { id: 'get-started', label: 'Get started' },
   ];

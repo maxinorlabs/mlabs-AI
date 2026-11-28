@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { SectionRail, type RailStop } from '@/components/home/SectionRail';
 import { CapabilityTiles, ClosingEnquiry, CourseLine, Faq, PageHero, PainGrid, PlanStack } from '@/components/inner/InnerSections';
 import { RouteCompass } from '@/components/page/Paper';
@@ -12,7 +12,8 @@ import { VENTURE_PAGES, type VenturePageData } from './venturePages';
 
 /* ------------------------------------------------------------------ the page */
 
-export function VenturePage({ id }: { id: string }) {
+// `afterProblem` slots a section in after the problems, for trying options on a lab page.
+export function VenturePage({ id, afterProblem }: { id: string; afterProblem?: ReactNode }) {
   const page = VENTURE_PAGES[id];
   const { hero, process } = page;
   // A plan picked on its card is carried into the enquiry.
@@ -52,6 +53,7 @@ export function VenturePage({ id }: { id: string }) {
       <div id="the-problem" className="scroll-mt-16">
         <PainGrid {...page.pains} />
       </div>
+      {afterProblem}
       <div id="what-we-cover" className="scroll-mt-16">
         <CapabilityTiles {...page.engines} />
       </div>

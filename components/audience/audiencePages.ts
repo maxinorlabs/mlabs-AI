@@ -91,6 +91,7 @@ export type Block = { id: string; rail?: string } & (
   | (Heading & { kind: 'plans'; items: Plan[]; cta?: string })
   | (Heading & { kind: 'audiences'; body: string; items: { label: string; detail: string; href: string }[] })
   | (Heading & { kind: 'reasons'; intro: string; label: string; items: { title: string; body: string }[]; stats: { value: string; label: string }[] })
+  | { kind: 'industries'; eyebrow: string; items: string[]; link: { label: string; href: string } }
 );
 
 export type AudiencePageData = {
@@ -117,36 +118,66 @@ const accent = 'text-brand';
 
 /* ------------------------------------------------------------------ Ventures */
 
+// The Ventures page follows the Website Content Refresh draft (17 Nov 2026), still under partner review. The equity
+// answer in the questions awaits Samir's confirmation of the commercial terms.
 const VENTURES: AudiencePageData = {
   id: 'startups',
   audience: 'Ventures',
   hero: {
-    eyebrow: 'For Venture',
+    eyebrow: 'For founders, from pre-product to Series A',
     headline: [{ text: 'You have the idea. ' }, { text: 'We bring the operators who have done it before.', className: accent }],
-    body: 'Maxinor works with founders from pre-product through to Series A. We do not advise. We embed. Our operators have built and scaled real businesses and they do that again with you, accountable to the same milestones you are.',
-    chips: ['Seed to Series A', 'Embedded Operators', 'Milestone Accountability'],
+    body: 'Maxinor embeds operators in your startup, accountable to the same milestones as you. No retainers, no reports, no advisory board.',
+    chips: ['Seed to Series A', 'Embedded operators', 'Milestone accountability'],
     primary: 'Pitch to Maxinor',
     secondary: { label: 'See how we scale', href: '/scale' },
   },
   blocks: [
     {
+      id: 'industries',
+      rail: 'Industries',
+      kind: 'industries',
+      eyebrow: 'Industries we build in',
+      items: [
+        'Healthcare',
+        'D2C & Consumer Brands',
+        'BFSI & FinTech',
+        'Media, OTT & Gaming',
+        'Education',
+        'Retail & Fashion',
+        'FMCG, Food & Beverages',
+        'B2B Commerce',
+        'Consumer Internet',
+        'Enterprise SaaS',
+        'Tech-enabled Services',
+        'Public Sector & Social Impact',
+        'Logistics & Supply Chain',
+        'Travel & Hospitality',
+        'LegalTech & RegTech',
+      ],
+      link: { label: 'See all sectors', href: '/sectors' },
+    },
+    {
       id: 'right-for-you',
       rail: 'Right for you?',
       kind: 'pains',
-      eyebrow: 'Is Maxinor Right For You?',
+      eyebrow: 'Is Maxinor right for you?',
       heading: [{ text: 'We work best with founders ' }, { text: 'who have a clear problem.', className: accent }],
       items: [
         {
-          title: 'You have product-market fit but growth has stalled',
-          body: 'You have customers. Revenue is real. But the path from ₹1 Cr–₹10 Cr looks unclear. The founder-led sales motion is maxing out and you need an operator to build the machine.',
+          title: 'Growth has stalled after product-market fit',
+          body: 'You have paying customers and ₹1 to 10 Cr in revenue, but founder-led sales has plateaued.',
         },
         {
-          title: 'You have an idea in a sector where execution is everything',
-          body: 'You have deep domain expertise and a validated white space. What you need is an operator co-creator who can build the product, the GTM, and the team alongside you from day one.',
+          title: 'You are building in an execution-heavy sector',
+          body: 'You know the domain and the opportunity is validated. You need an operator to co-build product, go-to-market and team.',
         },
         {
-          title: 'You are 6 to 12 months from a Series A and your data room is not ready',
-          body: 'Traction exists but the metrics are not clean, the unit economics story is not tight, and your operating model does not look like a Series A company yet.',
+          title: 'You are 6 to 12 months from Series A',
+          body: 'You have traction, but your metrics, unit economics and data room are not investor-ready.',
+        },
+        {
+          title: 'You have crossed ₹10 Cr and the organisation is strained',
+          body: 'Hiring, customer experience and operations were built for a smaller company. You need operators who have run teams ten times your size.',
         },
       ],
     },
@@ -157,41 +188,41 @@ const VENTURES: AudiencePageData = {
       heading: [{ text: 'Operators, not advisors. ' }, { text: 'Execution, not advice.', className: accent }],
       items: [
         {
-          title: 'Embedded Execution',
-          body: 'A Maxinor operator joins your team and owns a function. They run your pipeline, manage your team, and are accountable to weekly milestones. They are in the room, not on a monthly call.',
+          title: 'Embedded execution',
+          body: 'An operator joins your team, owns a function and delivers against weekly milestones.',
           steps: [
             { name: 'Joins your team', icon: UserPlus },
             { name: 'Owns a function', icon: Briefcase },
-            { name: 'Runs your pipeline', icon: Workflow },
+            { name: 'Delivers', icon: Workflow },
             { name: 'Weekly milestones', icon: Flag },
           ],
         },
         {
-          title: 'Cross-Domain Operator Network',
-          body: 'Access to the full Maxinor operator network across GTM, AI and Tech, Talent and Org Design, Operations, FinTech, Healthcare, and D2C. One engagement gives you the depth of an entire executive team.',
+          title: 'A named operator network',
+          body: 'AI and technology (Alok Kumar, Soham Mondal), product and CX (Amar Daing), GTM and strategy (Alok Lall), retail and operations (Zubair Patel), marketing (Priyabrata Padhi), talent (Parool Duggal), legal (Manik Sood), health (Dr Rachit Negi) and customer service (Puneet Kolthe).',
           steps: [
-            { name: 'GTM', icon: Megaphone },
-            { name: 'AI and Tech', icon: Cpu },
-            { name: 'Talent and Org Design', icon: Users },
-            { name: 'An entire executive team', icon: Network },
+            { name: 'AI and technology', icon: Cpu },
+            { name: 'Product and CX', icon: Users },
+            { name: 'GTM and strategy', icon: Megaphone },
+            { name: 'A named operator network', icon: Network },
           ],
         },
         {
-          title: 'Milestone-Linked Capital',
-          body: 'The best Venture Scale engagements evolve into investment relationships. Capital is deployed in tranches tied to execution outcomes, not time-based tranches that misalign incentives.',
+          title: 'Milestone-linked capital',
+          body: 'Investment in tranches tied to outcomes, not time.',
           steps: [
-            { name: 'Venture Scale engagement', icon: Handshake },
-            { name: 'Investment relationship', icon: Banknote },
-            { name: 'Capital in tranches', icon: Layers },
-            { name: 'Tied to execution outcomes', icon: Target },
+            { name: 'Investment', icon: Banknote },
+            { name: 'In tranches', icon: Layers },
+            { name: 'Tied to outcomes', icon: Target },
+            { name: 'Not time', icon: Flag },
           ],
         },
         {
-          title: 'Series A Preparation',
-          body: 'Clean metrics, a tight unit economics narrative, a data room that holds up to investor scrutiny, and introductions to investors who trust the Maxinor operator network.',
+          title: 'Series A readiness',
+          body: 'Clean metrics, a sharp unit-economics story, an investor-ready data room and warm investor introductions.',
           steps: [
             { name: 'Clean metrics', icon: ChartLine },
-            { name: 'Unit economics narrative', icon: Calculator },
+            { name: 'Unit-economics story', icon: Calculator },
             { name: 'Data room', icon: FolderLock },
             { name: 'Investor introductions', icon: Handshake },
           ],
@@ -207,23 +238,20 @@ const VENTURES: AudiencePageData = {
       items: [
         {
           name: 'Discovery',
-          meta: '30 DAYS',
-          description:
-            'Fixed scope. Fixed cost. A root cause diagnosis, capability gap mapping, and a 90-day execution roadmap. The right start if you need clarity before committing.',
+          meta: '30 DAYS, FIXED SCOPE AND FEE',
+          description: 'Root-cause diagnosis, capability-gap map and a 90-day roadmap.',
           photo: { src: '/images/photos/entry-free-discovery.webp', position: '46% 45%' },
         },
         {
           name: 'Partnership',
-          meta: 'EMBEDDED OR FRACTIONAL',
-          description:
-            'Co-aligned functional execution, integrated P&L ownership, and full operator bench access to build and scale a capability you own. The right model for ventures ready for full or fractional operator execution, not just advice.',
+          meta: '1 TO 3 YEARS, EMBEDDED OR FRACTIONAL',
+          description: 'Functional execution, shared P&L ownership and the full operator bench.',
           photo: { src: '/images/photos/entry-free-partnership.webp', position: '58% 30%' },
         },
         {
           name: 'AI Capability Centre',
-          meta: 'ON REQUIREMENT',
-          description:
-            'AI capabilities, without building it yourself. We design, staff, and run it end-to-end, spanning AI product and engineering, agentic automation and workflow design, data infrastructure and AI operations, and systems and intelligence.',
+          meta: 'ON DEMAND',
+          description: 'AI product and engineering, agentic automation and data infrastructure, run end to end.',
           photo: { src: '/images/photos/entry-free-ai.webp', position: '50% 45%' },
         },
       ],
@@ -235,30 +263,31 @@ const VENTURES: AudiencePageData = {
     items: [
       {
         q: 'What stage do you work with?',
-        a: 'From pre-product through to pre-Series A. For Venture Build we start from idea or early prototype. For Venture Scale we need product-market fit and some revenue, typically ₹1 Cr–₹20 Cr ARR.',
+        a: 'Pre-product to Series A, typically ₹1 to 50 Cr in revenue. For larger companies, we engage through Partnership or the AI Capability Centre.',
       },
       {
-        q: 'How is this different from joining an accelerator?',
-        a: 'Accelerators give you a cohort, a programme, and a network. Maxinor gives you an operator who works with you daily, builds with you, and is accountable to the same milestones you are. There is no cohort, no demo day, and no 12-week curriculum.',
+        q: 'How is this different from an accelerator?',
+        a: 'Accelerators run cohorts and offer advice. Our operators join your team, own a function and are measured on your milestones.',
       },
       {
+        // PENDING: Samir Gupta to confirm the commercial terms before this goes live.
         q: 'Do I have to give up equity?',
-        a: 'Discovery is a fixed fee with no equity. The Partnership model involves a small equity stake aligned to execution milestones. We structure to minimise dilution while creating real alignment.',
+        a: 'Discovery is a fixed fee. Partnership terms can combine fees and equity, agreed upfront and tied to milestones.',
       },
       {
         q: 'How do I know if an engagement is working?',
-        a: 'We set measurable milestones at the start of every engagement. If we do not hit them, we diagnose why and adjust. Operators are accountable to outcomes, not hours.',
+        a: 'Every engagement has weekly output metrics and a 90-day roadmap with owners and dates, so you see progress every week.',
       },
       {
         q: 'Can Maxinor help me raise my next round?',
-        a: 'Yes, but not as a placement agent. We prepare you for fundraising by fixing the metrics, the narrative, and the data room. Founders who raise through us raise because they are genuinely ready.',
+        a: 'Yes. We prepare your metrics and data room, invest milestone-linked capital and introduce you to investors when you are ready.',
       },
     ],
   },
   close: {
     eyebrow: 'Get Started',
-    heading: [{ text: 'The best founders work with operators, ' }, { text: 'not just advisors.', className: accent }],
-    body: 'Tell us about your startup. Where you are, where you are trying to go, and what is blocking you. We will tell you if there is a fit.',
+    heading: [{ text: 'Tell us about ' }, { text: 'your startup.', className: accent }],
+    body: 'Share your stage, goals and biggest blocker. Within 24 hours, we will tell you candidly whether there is a fit.',
   },
 };
 
@@ -672,7 +701,7 @@ const INVESTORS: AudiencePageData = {
       },
       {
         q: 'What sectors does Maxinor invest in?',
-        a: 'D2C, Media, Healthcare, Education, BFSI, AI-native platforms, and Defence Tech. We back sectors where our operators have genuine domain depth.',
+        a: 'D2C, Media, Healthcare, Education, BFSI and AI-native platforms. We back sectors where our operators have genuine domain depth.',
       },
       {
         q: 'What is the typical holding period?',
@@ -952,11 +981,11 @@ const INVESTMENT: AudiencePageData = {
         },
         {
           title: 'Sectors',
-          body: 'D2C, Media, Healthcare, Education, BFSI, AI-native platforms, and Defence Tech. We back sectors where our operators have domain depth.',
+          body: 'D2C, Media, Healthcare, Education, BFSI and AI-native platforms. We back sectors where our operators have domain depth.',
           steps: [
             { name: 'D2C and Media', icon: ShoppingBag },
             { name: 'Healthcare and Education', icon: Stethoscope },
-            { name: 'BFSI, AI-native and Defence Tech', icon: Landmark },
+            { name: 'BFSI and AI-native', icon: Landmark },
             { name: 'Operator domain depth', icon: BadgeCheck },
           ],
         },

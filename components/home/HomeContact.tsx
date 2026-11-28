@@ -11,7 +11,7 @@ import { configuredBasePath, withBasePath } from '@/lib/site-path';
 
 const REACH = [
   { label: 'Email', value: 'mango@mlabs.co.in', href: 'mailto:mango@mlabs.co.in' },
-  { label: 'Meet', value: 'The operator team', href: '/team' },
+  { label: 'Meet', value: 'The Operator Team', href: '/team' },
 ];
 
 /**
@@ -33,12 +33,11 @@ export function HomeContact({ engagement }: { engagement: EngagementId | null })
         <Reveal>
           <SectionHeader
             eyebrow="Next step"
-            parts={[{ text: 'Ready to ' }, { text: 'Scale', className: 'text-brand' }, { text: ' Your Vision?' }]}
+            parts={[{ text: 'Ready to build with operators, ' }, { text: 'not advisors?', className: 'text-brand' }]}
             className="mb-5"
           />
           <p className="max-w-xl text-pretty text-base font-light leading-relaxed text-grey">
-            Join India&apos;s first operator-led AI venture studio. Whether you&apos;re a founder looking to scale or an investor
-            seeking high-growth opportunities, let&apos;s build the future together.
+            Share your stage and your biggest growth blocker. A partner will respond within 24 hours.
           </p>
           {/* Other ways to reach us, ruled like the panels above */}
           <div className="mt-8 grid max-w-xl grid-cols-1 divide-y divide-navy/10 border-y border-navy/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0">

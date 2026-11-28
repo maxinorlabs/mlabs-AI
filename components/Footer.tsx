@@ -17,7 +17,7 @@ export function Footer() {
             <Link href="/" aria-label="Maxinor home" className="inline-flex items-center gap-3 font-display text-3xl font-medium tracking-tight focus-visible:outline-2 focus-visible:outline-brand">
               <Image src="/images/true-north-v1.webp" alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />MAXINOR
             </Link>
-            <p className="mt-4 text-sm leading-relaxed text-grey">Operators backing Entrepreneurs</p>
+            <p className="mt-4 max-w-xs text-pretty text-sm leading-relaxed text-grey">We build and scale ventures, not just back them. India&apos;s first operator-led AI venture studio.</p>
             <Link href="mailto:mango@mlabs.co.in" className="mt-3 inline-flex min-h-11 items-center text-sm underline decoration-navy/25 underline-offset-4 hover:decoration-brand">mango@mlabs.co.in</Link>
           </div>
           <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3">

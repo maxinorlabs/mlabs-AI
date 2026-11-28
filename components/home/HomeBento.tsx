@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   animate,
@@ -15,14 +16,17 @@ import {
   type AnimationPlaybackControls,
   type MotionValue,
 } from 'motion/react';
-import { ArrowUpRight, Check, MousePointer2, PenTool, Square, Type } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown, MousePointer2, PenTool, Square, Type } from 'lucide-react';
 import { FILLS, Glyph, STEPS, smooth, type Card } from '@/components/home/capabilitySteps';
+import { HoldBar } from '@/components/motion/HoldBar';
 import { Reveal } from '@/components/motion/Reveal';
+import { useTurning } from '@/components/motion/useTurning';
 import { POINTER_INSET, PointerMark } from '@/components/home/pointer';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import { RevealText } from '@/components/motion/RevealText';
 import { CAPABILITIES, GROUPS, SECTORS } from '@/components/TShapeWidget';
 import { capabilities as DETAIL } from '@/lib/capabilities';
+import { benchMember } from '@/lib/partners';
 import { sectors as SECTOR_DATA } from '@/lib/sectors';
 import { DURATION, EASE_OUT, GLIDE, PLAY_THROUGH, SETTLE, SPRING, STAGGER } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -38,7 +42,9 @@ type Sel = { r: number; c: number } | null;
 
 export const ITEMS = CAPABILITIES.map((cap) => {
   const d = DETAIL.find((x) => x.path === cap.href);
-  return { ...cap, tagline: (d?.description ?? '').split(/(?<=\.)\s/)[0] };
+  // The named operators who lead the capability, with their portraits. "Maxinor Team" has no portrait.
+  const leads: Lead[] = (d?.operatorLinks ?? []).map((link) => ({ name: link.name, image: benchMember(link.name)?.image }));
+  return { ...cap, tagline: (d?.description ?? '').split(/(?<=\.)\s/)[0], leads };
 });
 const SECTOR_INFO = SECTORS.map((s) => ({ ...s, line: SECTOR_DATA.find((d) => d.name === s.name)?.sector ?? '' }));
 const COLS = ITEMS.length;
@@ -783,9 +789,66 @@ const PAGE_WIDTH = 112;
 const PAGE_GAP = 8;
 const PAGE_SPAN = 0.2;
 
-function Page({ card, i, step, along, live }: { card: Card; i: number; step: number; along: MotionValue<number>; live: MotionValue<number> }) {
+// How the pages answer the pointer, while the lab compares options (/lab/flip-motion). 'now' is what Home has shipped:
+// the pages follow the pointer and all swing back together on the way in. 'ripple' keeps the following, but on the way
+// in and out the pages fall one after another. 'steps' turns whole pages only: the pointer picks a step, and each page
+// makes one full turn in order, so none ever hangs half-turned.
+export type FlipMode = 'now' | 'ripple' | 'steps';
+export const FlipModeContext = createContext<FlipMode>('now');
+
+// The relay (lab option, /lab/flip-motion): with nobody pointing, one tile at a time plays its book by itself and then
+// hands over to the next, column by column, so the section keeps moving without everything moving at once.
+export const RelayContext = createContext(false);
+export type Relay = { on: boolean; turn: number; holdMs: number; point: () => void; skip: () => void };
+// The book's riffle back before its pages turn, and how long the lit outcome holds before the book lets go.
+const RELAY_LEAD = 0.7;
+const RELAY_REST = 0.9;
+const RELAY_HOLD_MS = 4600;
+
+// The gap between one page and the next when several turn at once.
+const RIFFLE = 0.07;
+// How much of the way in each page waits for the one before it, in 'ripple'.
+const RIPPLE_OFFSET = 0.45;
+
+function Page({
+  card,
+  i,
+  pages,
+  step,
+  along,
+  live,
+  shown,
+}: {
+  card: Card;
+  i: number;
+  pages: number;
+  step: number;
+  along: MotionValue<number>;
+  live: MotionValue<number>;
+  shown: MotionValue<number>;
+}) {
+  const mode = useContext(FlipModeContext);
   const start = 0.1 + i * step;
-  const turned = useTransform([along, live], ([v, on]: number[]) => mix(1, smooth(clamp((v - start) / PAGE_SPAN, 0, 1)), on));
+  // In 'ripple' each page has its own share of the way in: the last page goes first coming in, the first page first
+  // going out, so the book riffles instead of snapping.
+  const own = (on: number) => (mode === 'ripple' ? clamp(on * (1 + RIPPLE_OFFSET * (pages - 1)) - RIPPLE_OFFSET * (pages - 1 - i), 0, 1) : on);
+  const followed = useTransform([along, live], ([v, on]: number[]) => mix(1, smooth(clamp((v - start) / PAGE_SPAN, 0, 1)), own(on)));
+
+  // In 'steps' a page turns whole, on its own clock, once the step it belongs to is reached or left.
+  const whole = useMotionValue(1);
+  const was = useRef(pages);
+  useMotionValueEvent(shown, 'change', (next) => {
+    const before = was.current;
+    was.current = next;
+    const goal = i < next ? 1 : 0;
+    const wasGoal = i < before ? 1 : 0;
+    if (goal === wasGoal) return;
+    // Pages turning forward go first to last; pages turning back go last to first.
+    const order = goal === 1 ? i - before : before - 1 - i;
+    animate(whole, goal, { duration: DURATION.slow, ease: EASE_OUT, delay: Math.max(0, order) * RIFFLE });
+  });
+
+  const turned = mode === 'steps' ? whole : followed;
   const rotateY = useTransform(turned, (t) => -180 * t);
   // A page changes pile while edge-on, when it can't be seen, so the swap in order never shows.
   const zIndex = useTransform(turned, (t) => (t < 0.5 ? 10 - i : 20 + i));
@@ -795,7 +858,8 @@ function Page({ card, i, step, along, live }: { card: Card; i: number; step: num
       style={{ rotateY, zIndex, left: PAGE_WIDTH + PAGE_GAP, width: PAGE_WIDTH, transformOrigin: `-${PAGE_GAP / 2}px 50%`, transformStyle: 'preserve-3d' }}
       className={cn('absolute inset-y-0 rounded-lg', SHEET_SHADOW)}
     >
-      <div className={cn(face, FILLS[i % 3])}>
+      {/* Every step is the same white page, so a turn reads as paper, not as colours flashing past. */}
+      <div className={cn(face, FILLS[0])}>
         <Glyph card={card} size="lg" />
         <span className="text-xs font-medium leading-tight">{card.name}</span>
       </div>
@@ -823,16 +887,42 @@ function FlipBook({ cards, px, width, height, live }: Pick<Scrub, 'px' | 'width'
   // finishes before the far edge.
   const pages = cards.length - 1;
   const step = pages <= 3 ? 0.28 : 0.56 / (pages - 1);
+  // The outcome rests white, with an orange mark, and turns orange only on the book being driven, once its last page
+  // is over. With a row of books on screen, only one orange card shows at a time.
+  const lastStart = 0.1 + (pages - 1) * step;
+  const mode = useContext(FlipModeContext);
+  // The step the pointer has reached: how many pages lie turned. Away from the book it rests on the outcome.
+  const shown = useTransform([along, live], ([v, on]: number[]) => (on < 0.5 ? pages : clamp(Math.floor(((v - 0.1) / (lastStart + PAGE_SPAN - 0.1)) * (pages + 1)), 0, pages)));
+  const followLit = useTransform([along, live], ([v, on]: number[]) => on * smooth(clamp((v - lastStart) / PAGE_SPAN, 0, 1)));
+  // In 'steps' the outcome lights once its last page has finished turning onto it.
+  const stepLit = useMotionValue(0);
+  useMotionValueEvent(shown, 'change', (next) => {
+    const on = next === pages && live.get() >= 0.5;
+    animate(stepLit, on ? 1 : 0, { ...SETTLE, delay: on ? DURATION.slow * 0.6 : 0 });
+  });
+  useMotionValueEvent(live, 'change', (on) => {
+    if (on < 0.5 && stepLit.get() > 0) animate(stepLit, 0, SETTLE);
+  });
+  const lit = mode === 'steps' ? stepLit : followLit;
+  const outcomeFace = 'absolute inset-0 flex flex-col justify-between rounded-lg p-2.5';
   return (
     <div className="absolute inset-0 flex items-center justify-center [perspective:900px]">
       <motion.div className="relative" style={{ width: PAGE_WIDTH * 2 + PAGE_GAP, height: pageHeight }}>
         <span className="absolute inset-y-0 left-0 rounded-lg border border-dashed border-navy/15" style={{ width: PAGE_WIDTH }} />
-        <div className={cn('absolute inset-y-0 flex flex-col justify-between rounded-lg p-2.5', FILLS[3], SHEET_SHADOW)} style={{ left: PAGE_WIDTH + PAGE_GAP, width: PAGE_WIDTH }}>
-          <Glyph card={outcome} size="lg" />
-          <span className="text-xs font-medium leading-tight">{outcome.name}</span>
+        <div className={cn('absolute inset-y-0 rounded-lg', SHEET_SHADOW)} style={{ left: PAGE_WIDTH + PAGE_GAP, width: PAGE_WIDTH }}>
+          <div className={cn(outcomeFace, 'border border-brand/20 bg-[color-mix(in_oklab,var(--color-brand)_14%,white)] text-navy')}>
+            <span className="text-brand">
+              <Glyph card={outcome} size="lg" />
+            </span>
+            <span className="text-xs font-medium leading-tight">{outcome.name}</span>
+          </div>
+          <motion.div style={{ opacity: lit }} className={cn(outcomeFace, FILLS[3])}>
+            <Glyph card={outcome} size="lg" />
+            <span className="text-xs font-medium leading-tight">{outcome.name}</span>
+          </motion.div>
         </div>
         {cards.slice(0, -1).map((card, i) => (
-          <Page key={card.name} card={card} i={i} step={step} along={along} live={live} />
+          <Page key={card.name} card={card} i={i} pages={pages} step={step} along={along} live={live} shown={shown} />
         ))}
       </motion.div>
     </div>
@@ -912,7 +1002,29 @@ const playPoint = (href: string, v: number, width: number, height: number) => {
 };
 
 // What a tile shows. Without an `href` the tile is not a link (as on the sector pages), and its panel still answers.
-export type TileItem = { name: string; tagline: string; href?: string };
+export type Lead = { name: string; image?: string };
+export type TileItem = { name: string; tagline: string; href?: string; leads?: Lead[] };
+
+const joinNames = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names.at(-1)}` : names[0]);
+
+// Who leads the capability: their portraits overlapping, then their names.
+function Leads({ leads }: { leads: Lead[] }) {
+  const faces = leads.filter((lead) => lead.image);
+  return (
+    <p className="mt-3 flex items-center gap-2 border-t border-navy/[0.06] pt-2.5 text-xs font-medium text-navy/70">
+      {faces.length > 0 && (
+        <span className="flex -space-x-1.5">
+          {faces.map((lead) => (
+            <span key={lead.name} className="relative size-6 overflow-hidden rounded-full bg-[#EFF1F3] ring-2 ring-white">
+              <Image src={lead.image!} alt="" fill sizes="24px" className="object-cover object-top" />
+            </span>
+          ))}
+        </span>
+      )}
+      <span className="min-w-0 text-pretty">{faces.length ? joinNames(leads.map((lead) => lead.name)) : `Led by the ${leads[0].name}`}</span>
+    </p>
+  );
+}
 
 // `drawing` swaps in a different panel, for trying options on the lab pages and for the sector pages' own books.
 // `tall` fixes the panel at the tall height, so tiles in a row keep level panels however long their text runs.
@@ -924,6 +1036,8 @@ export function Tile({
   drawing,
   tall,
   panelClass,
+  autoplay = true,
+  relay,
 }: {
   item: TileItem;
   still: boolean;
@@ -931,6 +1045,10 @@ export function Tile({
   drawing?: (scrub: Scrub) => React.ReactElement;
   tall?: boolean;
   panelClass?: string;
+  // In a grid only the first tile plays by itself, as the hint. Every tile playing at once read as noise.
+  autoplay?: boolean;
+  // This tile's turn in the section's relay, when the relay is on.
+  relay?: Relay;
 }) {
   const href = item.href ?? '';
   const Drawing = drawing ?? (SHOW_PRODUCT_PANELS ? VIGNETTE : FLIP_BOOKS)[href];
@@ -980,12 +1098,15 @@ export function Tile({
     // The outer tenth of each side counts as the ends, so both are easy to reach.
     across.set(clamp((left / width - 0.1) / 0.8, 0, 1));
   };
-  const enter = (transition = SETTLE) => {
+  // 'ripple' spreads the way in and out across the pages, so it needs the longer glide to be seen.
+  const mode = useContext(FlipModeContext);
+  const easeLive = mode === 'ripple' ? GLIDE : SETTLE;
+  const enter = (transition = easeLive) => {
     if (active.current) return;
     active.current = true;
     animate(live, 1, transition);
   };
-  const leave = (transition = SETTLE) => {
+  const leave = (transition = easeLive) => {
     active.current = false;
     animate(live, 0, transition);
   };
@@ -1011,7 +1132,8 @@ export function Tile({
     playing.current = null;
     auto.set(0);
   };
-  const playOnce = () => {
+  // `lead` lets the book riffle back before its pages start turning; `rest` holds the finished book before letting go.
+  const playOnce = ({ lead = 0, rest = 0 }: { lead?: number; rest?: number } = {}) => {
     const box = well.current;
     if (still || !box) return;
     stopPlaying();
@@ -1019,19 +1141,59 @@ export function Tile({
       const [left, top] = playPoint(href, v, box.clientWidth, box.clientHeight);
       place(left, top);
     };
+    const finish = () => {
+      waiting.current = null;
+      auto.set(0);
+      leave(GLIDE);
+    };
     auto.set(1);
     at(0);
     enter(GLIDE);
     playing.current = animate(0, 1, {
       ...PLAY_THROUGH,
+      delay: lead,
       onUpdate: at,
       onComplete: () => {
         playing.current = null;
-        auto.set(0);
-        leave(GLIDE);
+        if (rest) waiting.current = setTimeout(finish, rest * 1000);
+        else finish();
       },
     });
   };
+
+  // The relay: when this tile's turn comes and nobody is pointing at it, it plays. A tile off screen passes its turn
+  // straight on. A tile the visitor has just pointed at is not replayed when the relay resumes from it.
+  const visible = useInView(well, { amount: 0.6 });
+  const playedTurn = useRef(-1);
+  const pointed = useRef(false);
+  const relayRef = useRef(relay);
+  const startRelay = useRef(() => {});
+  useEffect(() => {
+    relayRef.current = relay;
+    startRelay.current = () => {
+      if (!touch.current && !active.current) playOnce({ lead: RELAY_LEAD, rest: RELAY_REST });
+    };
+  });
+  const relayOn = !!relay?.on;
+  const relayTurn = relay?.turn ?? 0;
+  useEffect(() => {
+    if (!relayOn || still) return;
+    if (playedTurn.current === relayTurn) {
+      pointed.current = false;
+      return;
+    }
+    if (pointed.current) {
+      pointed.current = false;
+      playedTurn.current = relayTurn;
+      return;
+    }
+    if (!visible) {
+      const pass = setTimeout(() => relayRef.current?.skip(), 50);
+      return () => clearTimeout(pass);
+    }
+    playedTurn.current = relayTurn;
+    startRelay.current();
+  }, [relayOn, relayTurn, visible, still]);
 
   // The first time the tile is on screen, column by column, so only a few move at once. It waits for the column's
   // entrance to finish. Phones skip this, because scrolling already drives them.
@@ -1043,7 +1205,7 @@ export function Tile({
     };
   });
   useEffect(() => {
-    if (!inView || still) return;
+    if (!inView || still || !autoplay) return;
     waiting.current = setTimeout(() => {
       waiting.current = null;
       startOnArrival.current();
@@ -1051,7 +1213,7 @@ export function Tile({
     return () => {
       if (waiting.current) clearTimeout(waiting.current);
     };
-  }, [inView, still, column]);
+  }, [inView, still, column, autoplay]);
 
   // Only the panel tracks. Over the tile's words it rests, so nothing slides out of view. The mouse always wins.
   const follow = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -1064,6 +1226,10 @@ export function Tile({
     }
     place(event.clientX - box.left, event.clientY - box.top);
     enter();
+    if (relay && !relay.on) {
+      pointed.current = true;
+      relay.point();
+    }
   };
   const play = (event: React.FocusEvent<HTMLElement>) => {
     if (event.currentTarget.matches(':focus-visible')) playOnce();
@@ -1073,11 +1239,13 @@ export function Tile({
     <>
       <div ref={well} aria-hidden="true" onPointerMove={follow} onPointerLeave={() => leave()} style={PANEL_DOTS} className={cn('relative overflow-hidden rounded-xl bg-[#EFF1F3]', panelClass ?? (tall ? 'h-56 shrink-0' : cn('flex-1', TALL_TILES.includes(href) ? 'min-h-56' : 'min-h-36')))}>
         {Drawing && <Drawing {...scrub} />}
+        {relay?.on && <HoldBar turn={relay.turn} holdMs={relay.holdMs} track="bg-navy/10" className="inset-x-0 bottom-0" />}
       </div>
       <div className={cn('flex items-start justify-between gap-3 px-3 pb-2.5 pt-3.5', (tall || panelClass) && 'flex-1')}>
-        <div>
+        <div className="min-w-0 flex-1">
           <h3 className="font-display text-[17px] font-medium leading-tight tracking-tight">{item.name}</h3>
           <p className="mt-1 text-pretty text-sm leading-snug text-grey/80">{item.tagline}</p>
+          {item.leads && item.leads.length > 0 && <Leads leads={item.leads} />}
         </div>
         {item.href && (
           <ArrowUpRight
@@ -1103,6 +1271,7 @@ export function Tile({
       ref={ref as React.RefObject<HTMLAnchorElement>}
       href={item.href}
       onFocus={play}
+      data-relay={relay?.on ? 'on' : undefined}
       className="tile press group/tile flex flex-1 flex-col rounded-2xl border border-navy/[0.08] bg-white p-1.5 transition-[border-color,box-shadow,scale] duration-300 hover:border-navy/20 hover:shadow-[0_22px_44px_-30px_rgba(11,31,59,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:border-navy/20"
     >
       {body}
@@ -1116,7 +1285,32 @@ export function Tile({
 // stays in this file, so setting this to true brings it back.
 const SHOW_COVERAGE_GRID: boolean = false;
 
-const HEADING = [{ text: 'Six sectors. One operator team. ' }, { text: 'Your entire business covered.', className: 'text-brand' }];
+// The T-shaped advantage, from the Website Content Refresh draft (17 Nov 2026).
+const HEADING = [{ text: 'Broad operating range. ' }, { text: 'Deep sector expertise.', className: 'text-brand' }];
+const INTRO = 'Every venture gets a bench of functional operators across eight domains, plus a sector lead who has built inside your industry.';
+
+// Build, Scale, Invest: what each group of capabilities does, from the same draft. On Home each column's label and
+// closing link lead to its venture page.
+export const HOME_GROUP_DETAIL: Record<string, GroupDetail> = {
+  build: {
+    description: 'From zero to one.',
+    rest: 'AI-first product, engineering, design and brand, led by operators who have shipped at ZEE5, Triveous, OYO and Blinkit.',
+    href: '/build',
+    cta: 'See Venture Build',
+  },
+  scale: {
+    description: 'From product-market fit to capital-efficient growth.',
+    rest: 'Go-to-market, operations, customer experience, talent and finance, led by operators who have run P&Ls at Future Group, Health & Glow, Microsoft and Teleperformance.',
+    href: '/scale',
+    cta: 'See Venture Scale',
+  },
+  invest: {
+    description: 'Capital that follows execution.',
+    rest: 'Milestone-linked investment, M&A and deal structuring, backed by legal leadership from Zee and Paytm.',
+    href: '/invest',
+    cta: 'See Venture Invest',
+  },
+};
 
 export function HomeBento() {
   const reduceMotion = useReducedMotion();
@@ -1144,40 +1338,112 @@ export function HomeBento() {
             </Reveal>
           </div>
         ) : (
-          <SectionHeader eyebrow="The T-Shape Advantage" parts={HEADING} />
+          <SectionHeader eyebrow="The T-shaped advantage" parts={HEADING}>
+            <p className="text-pretty text-base font-light leading-relaxed text-grey">{INTRO}</p>
+          </SectionHeader>
         )}
 
-        <CapabilityColumns />
+        <CapabilityColumns detail={HOME_GROUP_DETAIL} />
       </div>
     </section>
   );
 }
 
 // What a group column says about itself on the Capabilities page: a line under its label and a link to its venture page.
-export type GroupDetail = { description: string; href: string; cta: string };
+// `rest` is the remainder of a longer line: the first phrase shows, and the rest opens on a small sheet on demand.
+export type GroupDetail = { description: string; rest?: string; href: string; cta: string };
+
+// A group's line. With more to say, a "More" toggle opens the rest on a white sheet laid over the tiles below, so
+// nothing on the page moves. Pointing opens it on a mouse; a tap or a key toggles it; leaving or Escape closes it.
+function GroupLine({ detail }: { detail: GroupDetail }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  if (!detail.rest) return <p className="mb-4 text-pretty text-sm leading-snug text-grey/80 lg:min-h-10">{detail.description}</p>;
+  return (
+    <div
+      className="relative mb-4 lg:min-h-10"
+      onPointerEnter={(event) => event.pointerType === 'mouse' && setOpen(true)}
+      onPointerLeave={(event) => event.pointerType === 'mouse' && setOpen(false)}
+      onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
+    >
+      <p className="text-pretty text-sm leading-snug text-grey/80">
+        {detail.description}{' '}
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((o) => !o)}
+          className="press inline-flex items-center gap-0.5 font-medium text-navy underline decoration-navy/20 underline-offset-4 transition duration-300 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        >
+          More
+          <ChevronDown aria-hidden="true" className={cn('size-3.5 transition-transform duration-300 ease-out', open && 'rotate-180')} />
+        </button>
+      </p>
+      <div
+        id={id}
+        role="region"
+        className={cn(
+          'absolute inset-x-0 top-full z-20 mt-2 rounded-xl border border-navy/[0.08] bg-white p-4 text-pretty text-sm leading-snug text-grey shadow-[0_12px_24px_-16px_rgba(11,31,59,0.35)] transition-[opacity,translate,visibility] duration-300 ease-out',
+          open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1 opacity-0',
+        )}
+      >
+        {detail.rest}
+      </div>
+    </div>
+  );
+}
 
 // The capabilities in their three groups, each a column of tiles under a small label. On Home the labels lead to the
 // group on the Capabilities page. There, `detail` adds each group's line and a link to its venture page, and each
 // column gets the group's id as its anchor.
+// Whether this screen has a mouse, read from the media query and kept current. The server assumes not.
+const FINE_POINTER = '(hover: hover) and (pointer: fine)';
+const subscribeFine = (change: () => void) => {
+  const query = window.matchMedia(FINE_POINTER);
+  query.addEventListener('change', change);
+  return () => query.removeEventListener('change', change);
+};
+const readFine = () => window.matchMedia(FINE_POINTER).matches;
+
+// Reading order for the relay: down each column, then on to the next.
+const RELAY_ORDER = GROUPS.flatMap((g) => ITEMS.filter((it) => it.group === g.id).map((it) => it.name));
+
 export function CapabilityColumns({ detail }: { detail?: Record<string, GroupDetail> }) {
   const reduceMotion = useReducedMotion();
+  const relayWanted = useContext(RelayContext);
+  const grid = useRef<HTMLDivElement>(null);
+  // Mouse screens only: on a phone the tiles stack, most are off screen, and scrolling already turns them.
+  const fine = useSyncExternalStore(subscribeFine, readFine, () => false);
+  const relayRuns = relayWanted && fine;
+  const turning = useTurning({ count: RELAY_ORDER.length, holdMs: RELAY_HOLD_MS, ref: grid });
+  const relayFor = (name: string): Relay | undefined => {
+    if (!relayRuns) return undefined;
+    const i = RELAY_ORDER.indexOf(name);
+    return {
+      on: turning.turning && turning.index === i,
+      turn: turning.turn,
+      holdMs: turning.holdMs,
+      point: () => turning.pick(i),
+      skip: () => turning.pick((i + 1) % RELAY_ORDER.length),
+    };
+  };
   return (
-    <div className="grid gap-8 lg:grid-cols-3 lg:gap-5">
+    <div ref={grid} {...(relayRuns ? turning.holdProps : {})} className="grid gap-8 lg:grid-cols-3 lg:gap-5">
       {GROUPS.map((g, i) => {
         const more = detail?.[g.id];
         return (
           <Reveal key={g.id} delay={i * STAGGER} className="group/col flex scroll-mt-24 flex-col" id={more ? g.id : undefined}>
             <Link
               href={more ? more.href : `/capabilities#${g.id}`}
-              className="relative before:absolute before:-inset-x-2 before:-inset-y-3 mb-3 inline-flex items-center gap-2 self-start text-sm font-medium text-navy/55 transition-colors duration-300 ease-out hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand group-has-[.tile:is(:hover,:focus-visible)]/col:text-navy"
+              className="relative before:absolute before:-inset-x-2 before:-inset-y-3 mb-3 inline-flex items-center gap-2 self-start text-sm font-medium text-navy/55 transition-colors duration-300 ease-out hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand group-has-[.tile:is(:hover,:focus-visible,[data-relay])]/col:text-navy"
             >
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-brand transition-transform duration-300 group-has-[.tile:is(:hover,:focus-visible)]/col:scale-150" />
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-brand transition-transform duration-300 group-has-[.tile:is(:hover,:focus-visible,[data-relay])]/col:scale-150" />
               {g.name}
             </Link>
-            {more && <p className="mb-4 text-pretty text-sm leading-snug text-grey/80 lg:min-h-10">{more.description}</p>}
+            {more && <GroupLine detail={more} />}
             <div className="grid flex-1 gap-4 sm:grid-cols-2 lg:flex lg:flex-col lg:gap-5">
-              {ITEMS.filter((it) => it.group === g.id).map((it) => (
-                <Tile key={it.name} item={it} still={!!reduceMotion} column={i} />
+              {ITEMS.filter((it) => it.group === g.id).map((it, j) => (
+                <Tile key={it.name} item={it} still={!!reduceMotion} column={i} autoplay={!relayRuns && i === 0 && j === 0} relay={relayFor(it.name)} />
               ))}
             </div>
             {more && (

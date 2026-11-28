@@ -29,7 +29,7 @@ const RULER = {
   backgroundRepeat: 'no-repeat',
 };
 
-export function VelocityMarquee({ items, baseSpeed = 1.6 }: { items: string[]; baseSpeed?: number }) {
+export function VelocityMarquee({ items, baseSpeed = 1.6, label = 'capabilities' }: { items: string[]; baseSpeed?: number; label?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref);
   const reduceMotion = useReducedMotion();
@@ -96,7 +96,7 @@ export function VelocityMarquee({ items, baseSpeed = 1.6 }: { items: string[]; b
           type="button"
           onClick={() => setPaused((p) => !p)}
           aria-pressed={paused}
-          aria-label={paused ? 'Play the moving capabilities band' : 'Pause the moving capabilities band'}
+          aria-label={paused ? `Play the moving ${label} band` : `Pause the moving ${label} band`}
           className="absolute right-4 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-navy/15 bg-warm-white text-navy/60 transition-colors hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:hidden md:right-6"
         >
           {paused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}

@@ -11,7 +11,9 @@ import { CAPABILITY_BOOKS, capabilityTagline } from '@/components/capability/cap
 import { Tile } from '@/components/home/HomeBento';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import { NavyBackdrop } from '@/components/motion/NavyBackdrop';
+import { HoldBar } from '@/components/motion/HoldBar';
 import { Reveal } from '@/components/motion/Reveal';
+import { useTurning } from '@/components/motion/useTurning';
 import type { TextPart } from '@/components/motion/RevealText';
 import { useScrub } from '@/components/motion/useScrub';
 import { PLAY_THROUGH, SETTLE, STAGGER } from '@/lib/motion';
@@ -157,53 +159,26 @@ export function QuoteGrid({ eyebrow, heading, items, children }: Heading & { ite
   );
 }
 
-// How long each problem holds the stage while the section plays through once by itself.
-const TOUR = PLAY_THROUGH.duration! * 2;
+// How long each problem holds the stage while the section turns by itself, as the Home hero does.
+const PAIN_HOLD_MS = 4500;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
 // Where founders get stuck, on the navy grid: the problems as large numbers in a ruled row, and a stage below.
-// Pointing at a number brings its problem onto the stage, with the orange marker sliding across to it. The first time
-// the section is seen it steps through every problem once by itself, a fill under the number showing how long each
-// holds; the visitor's pointer takes over at once. Chosen on 2026-11-20 from the options in app/lab/pain-points.
+// Pointing at a number brings its problem onto the stage, with the orange marker sliding across to it. While on
+// screen the section turns through the problems by itself, like the Home hero, a fill under the number showing how
+// long each holds; the pointer over the section pauses it. Chosen on 2026-11-20 from the options in app/lab/pain-points.
 export function PainGrid({ eyebrow, heading, items }: Heading & { items: { title: string; body: string }[] }) {
-  const [active, setActive] = useState(0);
-  // Whether the play-through has finished or the visitor has taken over.
-  const [done, setDone] = useState(false);
-  const taken = useRef(false);
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: '0px 0px -35% 0px' });
-  const reduceMotion = useReducedMotion();
   const id = useId();
-  const touring = inView && !reduceMotion && !done;
-
-  useEffect(() => {
-    if (!inView || reduceMotion || taken.current) return;
-    let step = 0;
-    const timer = window.setInterval(() => {
-      step += 1;
-      if (taken.current || step >= items.length) {
-        window.clearInterval(timer);
-        setDone(true);
-        return;
-      }
-      setActive(step);
-    }, TOUR * 1000);
-    return () => window.clearInterval(timer);
-  }, [inView, reduceMotion, items.length]);
-
-  const pick = (i: number) => {
-    taken.current = true;
-    setDone(true);
-    setActive(i);
-  };
+  const { index: active, turn, pick, holdProps, turning, holdMs } = useTurning({ count: items.length, holdMs: PAIN_HOLD_MS, ref });
 
   return (
     <InkGrid eyebrow={eyebrow} heading={heading}>
       <Reveal>
-        <div ref={ref}>
+        <div ref={ref} {...holdProps}>
           <LayoutGroup id={id}>
-            <div role="tablist" aria-label={eyebrow} className="grid gap-px overflow-hidden rounded-2xl border border-white/20 bg-white/20 md:grid-cols-3">
+            <div role="tablist" aria-label={eyebrow} className={cn('grid gap-px overflow-hidden rounded-2xl border border-white/20 bg-white/20', items.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3')}>
               {items.map((pain, i) => (
                 <button
                   key={pain.title}
@@ -218,15 +193,7 @@ export function PainGrid({ eyebrow, heading, items }: Heading & { items: { title
                   className="press group relative flex items-start gap-5 bg-navy px-6 py-6 text-left transition duration-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand sm:px-8"
                 >
                   {active === i && <motion.span aria-hidden="true" layoutId="pain-marker" transition={SETTLE} className="absolute inset-x-0 top-0 z-10 h-0.5 bg-brand" />}
-                  {active === i && touring && (
-                    <motion.span
-                      aria-hidden="true"
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: TOUR, ease: PLAY_THROUGH.ease }}
-                      className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-warm-white/40"
-                    />
-                  )}
+                  {active === i && turning && <HoldBar turn={turn} holdMs={holdMs} track="bg-white/10" className="inset-x-0 bottom-0" />}
                   <span
                     className={cn(
                       'font-display text-5xl font-medium leading-none tracking-tight tabular-nums transition-colors duration-300',
@@ -339,8 +306,13 @@ export function Faq({ eyebrow, heading, items, name, dark = false }: Heading & {
 /* ------------------------------------------------------------------ the reading list */
 
 // Home's reading list: the items on the left, and the one pointed at or focused in the reading panel on the right,
-// marked in orange. On phones the list carries each description itself. `label` names the page in the panel,
+// marked in orange. While on screen it turns through the items by itself, like the Home hero, a fill under the
+// item showing how long each holds; the pointer over the section pauses it. On phones the list carries each
+// description itself. `label` names the page in the panel,
 // `photos` (optional, one per item) opens the panel on that item's photo, and `children` closes the section below.
+// How long each item holds the reading panel while the list turns by itself.
+const READING_HOLD_MS = 3500;
+
 export function ReadingList({
   eyebrow,
   heading,
@@ -356,7 +328,8 @@ export function ReadingList({
   photos?: { src: string; position?: string }[];
   children?: ReactNode;
 }) {
-  const [active, setActive] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  const { index: active, turn, pick: setActive, holdProps, turning, holdMs } = useTurning({ count: items.length, holdMs: READING_HOLD_MS, ref });
   return (
     <section aria-label={eyebrow} className="relative overflow-clip bg-navy px-6 py-16 text-warm-white md:px-12 md:py-20">
       <NavyBackdrop />
@@ -364,7 +337,7 @@ export function ReadingList({
         <SectionHeader eyebrow={eyebrow} parts={heading}>
           {intro && <p className="text-pretty text-sm font-light leading-relaxed text-warm-white/60">{intro}</p>}
         </SectionHeader>
-        <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
+        <div ref={ref} {...holdProps} className="grid gap-8 lg:grid-cols-2 lg:gap-10">
           <ol className="border-t border-white/15">
             {items.map((item, i) => (
               <li key={item.title} className="border-b border-white/15">
@@ -377,6 +350,7 @@ export function ReadingList({
                   className="press group relative flex w-full items-start gap-4 py-5 pl-4 text-left transition-[scale] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 >
                   {active === i && <motion.span aria-hidden="true" layoutId={`reading-marker-${eyebrow}`} transition={SETTLE} className="absolute inset-y-0 left-0 z-10 w-0.5 bg-brand" />}
+                  {active === i && turning && <HoldBar turn={turn} holdMs={holdMs} track="bg-white/10" className="-bottom-px left-4 right-0 hidden lg:block" />}
                   <span className="min-w-0 flex-1">
                     <span className={cn(META, 'mb-1.5 block tabular-nums text-warm-white/60')}>{String(i + 1).padStart(2, '0')}</span>
                     <span
@@ -687,6 +661,7 @@ export function CapabilityTiles({ eyebrow, heading, items }: Heading & { items: 
                   item={{ name: engine.title, tagline: capabilityTagline(engine.href), href: engine.href }}
                   still={!!reduceMotion}
                   column={i}
+                  autoplay={i === 0}
                   drawing={CAPABILITY_BOOKS[engine.href]}
                   tall
                 />
@@ -822,35 +797,108 @@ function TeamCard({ body }: { body: string }) {
   );
 }
 
+// One operator: their portrait, background, role, what they bring, and links to LinkedIn and their biography.
+function PersonCard({ op, className }: { op: Person; className?: string }) {
+  return (
+    <div className={cn('flex flex-col gap-6 rounded-2xl border border-navy/[0.08] bg-white p-6 sm:flex-row sm:items-start sm:p-8', className)}>
+      <Image src={op.image} alt={op.name} width={144} height={180} className="h-44 w-36 shrink-0 rounded-xl object-cover object-top" />
+      <div>
+        <p className={cn(META, 'text-navy/60')}>{op.bg}</p>
+        <h3 className="mt-2 font-display text-2xl font-medium leading-tight tracking-tight">{op.name}</h3>
+        <p className="mt-1 text-sm font-medium text-brand">{op.role}</p>
+        <p className="mt-4 text-pretty text-base font-light leading-relaxed text-grey">{op.depth}</p>
+        <div className="mt-4 flex flex-wrap gap-x-5">
+          <Link href={getTeamLinkedIn(op.slug)} target="_blank" rel="noopener noreferrer" className={UNDERLINED}>
+            LinkedIn
+            <ArrowUpRight aria-hidden="true" className="size-3.5" />
+          </Link>
+          <Link href={`/team#${op.slug}`} className={UNDERLINED}>
+            Read the biography
+            <ArrowUpRight aria-hidden="true" className="size-3.5" />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// How long each operator holds in the spotlight; long enough to read their note.
+const SPOTLIGHT_HOLD_MS = 5000;
+
+// Several operators shown one at a time, like the Home hero's turning: a row of their faces, an orange bar that slides
+// to the one showing and fills while it holds, and their card below. Every card shares one cell, so a turn is a
+// crossfade and the section never changes height. Pointing pauses it; pointing at a face shows that operator.
+function Spotlight({ people }: { people: Person[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const markerId = useId();
+  const { index: active, turn, pick, holdProps, turning, holdMs } = useTurning({ count: people.length, holdMs: SPOTLIGHT_HOLD_MS, ref });
+
+  return (
+    <Reveal>
+      <div ref={ref} {...holdProps}>
+        <div role="group" aria-label="The operators" className="mb-4 flex flex-wrap gap-2">
+          {people.map((op, i) => {
+            const on = active === i;
+            return (
+              <button
+                key={op.slug}
+                type="button"
+                aria-pressed={on}
+                onPointerEnter={(event) => event.pointerType === 'mouse' && pick(i)}
+                onFocus={() => pick(i)}
+                onClick={() => pick(i)}
+                className={cn(
+                  'press relative flex min-h-11 items-center gap-2.5 overflow-hidden rounded-full border bg-white py-1.5 pl-1.5 pr-4 text-sm font-medium transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
+                  on ? 'border-navy/20 text-navy' : 'border-navy/[0.08] text-navy/55 hover:border-navy/20 hover:text-navy',
+                )}
+              >
+                <span className="relative size-8 shrink-0 overflow-hidden rounded-full bg-[#EFF1F3]">
+                  <Image src={op.image} alt="" fill sizes="32px" className="object-cover object-top" />
+                </span>
+                {op.name}
+                {on && (
+                  <motion.span aria-hidden="true" layoutId={`spotlight-${markerId}`} transition={SETTLE} className="absolute inset-x-4 bottom-0 z-10 h-0.5 overflow-hidden bg-brand/20">
+                    <span key={turn} className="block h-full origin-left bg-brand" style={turning ? { animation: `hero-hold ${holdMs}ms linear both` } : undefined} />
+                  </motion.span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+        <div className="grid">
+          {people.map((op, i) => (
+            <div
+              key={op.slug}
+              aria-hidden={active !== i}
+              className={cn('col-start-1 row-start-1 transition-[opacity,visibility] duration-300 ease-out', active === i ? 'opacity-100' : 'invisible opacity-0')}
+            >
+              <PersonCard op={op} className="h-full" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </Reveal>
+  );
+}
+
 // Named operators, each with their portrait and links; or, when no one operator leads the work, the team as a whole.
-export function Operators({ eyebrow, heading, people = [], team }: Heading & { people?: Person[]; team?: string }) {
+// With `spotlight`, several operators turn one at a time instead of stacking as long cards.
+export function Operators({ eyebrow, heading, people = [], team, spotlight = false }: Heading & { people?: Person[]; team?: string; spotlight?: boolean }) {
   return (
     <section aria-label={eyebrow} className="bg-warm-white px-6 py-16 text-navy md:px-12 md:py-20">
       <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
         <SectionHeader eyebrow={eyebrow} parts={heading} className="mb-0" />
         <div className="grid gap-4 lg:gap-5">
           {team && <TeamCard body={team} />}
-          {people.map((op) => (
-            <Reveal key={op.slug} className="flex flex-col gap-6 rounded-2xl border border-navy/[0.08] bg-white p-6 sm:flex-row sm:items-start sm:p-8">
-              <Image src={op.image} alt={op.name} width={144} height={180} className="h-44 w-36 shrink-0 rounded-xl object-cover object-top" />
-              <div>
-                <p className={cn(META, 'text-navy/60')}>{op.bg}</p>
-                <h3 className="mt-2 font-display text-2xl font-medium leading-tight tracking-tight">{op.name}</h3>
-                <p className="mt-1 text-sm font-medium text-brand">{op.role}</p>
-                <p className="mt-4 text-pretty text-base font-light leading-relaxed text-grey">{op.depth}</p>
-                <div className="mt-4 flex flex-wrap gap-x-5">
-                  <Link href={getTeamLinkedIn(op.slug)} target="_blank" rel="noopener noreferrer" className={UNDERLINED}>
-                    LinkedIn
-                    <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                  </Link>
-                  <Link href={`/team#${op.slug}`} className={UNDERLINED}>
-                    Read the biography
-                    <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                  </Link>
-                </div>
-              </div>
-            </Reveal>
-          ))}
+          {spotlight && people.length > 1 ? (
+            <Spotlight people={people} />
+          ) : (
+            people.map((op) => (
+              <Reveal key={op.slug}>
+                <PersonCard op={op} />
+              </Reveal>
+            ))
+          )}
         </div>
       </div>
     </section>

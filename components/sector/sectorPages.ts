@@ -40,7 +40,7 @@ import {
 } from 'lucide-react';
 import type { Card } from '@/components/home/capabilitySteps';
 import type { TextPart } from '@/components/motion/RevealText';
-import { SECTOR_PHOTOS } from '@/lib/sectors';
+import { SECTOR_PHOTOS, leadNames, sectors } from '@/lib/sectors';
 import { typesetAll } from '@/lib/typeset';
 
 type Photo = { src: string; position?: string };
@@ -519,24 +519,25 @@ const HEALTHCARE: SectorPageData = {
 };
 
 // The sectors still waiting for their full blueprint: the hero, then the "Coming soon" note as the closing enquiry.
-const comingSoon = (sector: string) =>
+// The close for a sector page without its own closing copy, from the Sectors page's close in the content refresh.
+const workWithUs = (sector: string) =>
   ({
-    eyebrow: 'Full Blueprint',
-    heading: [{ text: 'Coming ' }, { text: 'soon.', className: 'text-brand' }],
-    body: `We're building out the full ${sector} sector page. In the meantime, talk to the team directly.`,
+    eyebrow: 'Work With Us',
+    heading: [{ text: 'Building in ' }, { text: `${sector}?`, className: 'text-brand' }],
+    body: 'Tell us what is blocking growth. We will match you with the partner who has solved it before.',
   }) satisfies SectorPageData['close'];
 
 const MEDIA: SectorPageData = {
   id: 'media',
   name: 'Media',
-  sector: 'Broadcasting & Digital Media',
+  sector: 'Broadcasting, OTT, Digital Media & Gaming',
   hero: {
     eyebrow: 'Sector · Media',
     headline: [{ text: 'You have built the audience. ' }, { text: 'Now build the revenue engine.', className: 'text-brand' }],
     body: 'Media founders in India know how to grow reach. The ones who scale are the ones who figure out monetisation, B2B licensing, and AI-native content operations before their burn catches up with them.',
     photo: SECTOR_PHOTOS.media,
   },
-  close: comingSoon('Media'),
+  close: workWithUs('Media'),
 };
 
 const EDUCATION: SectorPageData = {
@@ -549,28 +550,41 @@ const EDUCATION: SectorPageData = {
     body: 'The EdTech gold rush left a graveyard of consumer apps with great content and poor outcomes. The real opportunity now is in institutional transformation, employer-linked skilling, and credentialing that actually moves the needle.',
     photo: SECTOR_PHOTOS.education,
   },
-  close: comingSoon('Education'),
+  close: workWithUs('Education'),
 };
 
-const DEFENCE: SectorPageData = {
-  id: 'defence',
-  name: 'Defence',
-  sector: 'Defence Tech & Dual-Use Technology',
-  hero: {
-    eyebrow: 'Defence Tech',
-    headline: [{ text: "India's defence opportunity is real. " }, { text: 'Most founders are navigating it wrong.', className: 'text-brand' }],
-    body: 'iDEX. DRDO. MoD procurement. Dual-use commercialisation. Defence exports. Each one requires a different operator with a different network. We help defence tech founders build the right strategy, the right relationships, and the right sequencing to win in this market.',
-    photo: SECTOR_PHOTOS.defence,
-    cta: 'Talk to a defence operator',
-  },
-  close: comingSoon('Defence'),
+// The ten verticals added by the content refresh, on the standard sector page: the opening is the sector's hook from
+// the draft (its first sentence, then the rest in orange), with the sector and its leads underneath.
+const splitHook = (hook: string): TextPart[] => {
+  const [first, ...rest] = hook.split(/(?<=[.?])\s/);
+  return rest.length ? [{ text: `${first} ` }, { text: rest.join(' '), className: 'text-brand' }] : [{ text: first }];
 };
+const NEW_SECTORS: Record<string, SectorPageData> = Object.fromEntries(
+  sectors
+    .filter((sector) => sector.isNew)
+    .map((sector) => [
+      sector.id,
+      {
+        id: sector.id,
+        name: sector.name,
+        sector: sector.sector,
+        hero: {
+          eyebrow: `Sector · ${sector.name}`,
+          headline: splitHook(sector.problem),
+          body: `${sector.sector}. Led by ${leadNames(sector)}.`,
+          photo: SECTOR_PHOTOS[sector.id],
+          cta: 'Start the conversation',
+        },
+        close: workWithUs(sector.name),
+      } satisfies SectorPageData,
+    ]),
+);
 
 export const SECTOR_PAGES: Record<string, SectorPageData> = typesetAll({
+  ...NEW_SECTORS,
   bfsi: BFSI,
   d2c: D2C,
   healthcare: HEALTHCARE,
   media: MEDIA,
   education: EDUCATION,
-  defence: DEFENCE,
 });

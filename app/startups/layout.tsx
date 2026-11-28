@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 export const metadata: Metadata = {
-  title: 'For Venture | Operator-Led Execution from Seed to Series A',
-  description: 'Maxinor embeds operators into Venture from seed to Series A. Build faster, scale smarter, and raise with data. Not advisors. Not consultants. Operators.',
+  title: 'For Startups: Seed to Series A',
+  description: "Embedded operators, milestone-linked capital and Series A readiness for founders from pre-product to Series A.",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

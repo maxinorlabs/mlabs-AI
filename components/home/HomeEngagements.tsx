@@ -210,9 +210,9 @@ type Props = { selected: EngagementId | null; onSelect: (id: EngagementId | null
  */
 export function HomeEngagements({ onSelect }: Props) {
   return (
-    <section id="entry-points" aria-label="Pick your entry point" className="relative scroll-mt-16 bg-warm-white px-6 py-16 text-navy md:px-12 md:py-20">
+    <section id="entry-points" aria-label="Choose your entry point" className="relative scroll-mt-16 bg-warm-white px-6 py-16 text-navy md:px-12 md:py-20">
       <div className="mx-auto w-full max-w-6xl">
-        <SectionHeader eyebrow="Pick Your Entry Point" parts={[{ text: 'We Scale, Not Just ' }, { text: 'Back Ventures!', className: 'text-brand' }]}>
+        <SectionHeader eyebrow="Choose your entry point" parts={[{ text: 'We Scale, Not Just ' }, { text: 'Back Ventures!', className: 'text-brand' }]}>
           <p className="text-pretty text-base font-light leading-relaxed text-grey">
             Maxinor accelerates venture growth with embedded operators and milestone-based funding, shortening the path to scale.
           </p>

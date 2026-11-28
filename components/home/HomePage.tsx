@@ -11,6 +11,7 @@ import { OperatorInsights, type Insight } from './OperatorInsights';
 import { HomeContact } from './HomeContact';
 import { SectionRail, type RailStop } from './SectionRail';
 import type { EngagementId } from '@/lib/engagements';
+import { scrollToElement } from '@/lib/smooth-scroll';
 
 // The stops on the section rail, in page order. `dark` marks the navy sections.
 const RAIL: RailStop[] = [
@@ -23,16 +24,23 @@ const RAIL: RailStop[] = [
   { id: 'get-started', label: 'Get in touch' },
 ];
 
-// The operator capabilities, repeated in the scrolling tape under the T-Shape.
+// The sector row from the Website Content Refresh draft, word for word, in the scrolling tape under the sector reel.
 const MARQUEE = [
-  'AI & Tech',
-  'Product & Design',
-  'Brand & Marketing',
-  'Growth & Revenue',
-  'Supply Chain & Operations',
-  'Finance & Accounting',
-  'Venture Capital',
-  'M&A',
+  'Healthcare',
+  'D2C & Consumer Brands',
+  'BFSI',
+  'Media & Gaming',
+  'Education',
+  'Retail & Fashion',
+  'FMCG, Food & Beverages',
+  'B2B Commerce',
+  'Consumer Internet',
+  'Enterprise SaaS',
+  'Tech-enabled Services',
+  'Public Sector & Social Impact',
+  'Logistics & Supply Chain',
+  'Travel & Hospitality',
+  'LegalTech & RegTech',
 ];
 
 export function HomePage({ insights }: { insights: Insight[] }) {
@@ -43,7 +51,13 @@ export function HomePage({ insights }: { insights: Insight[] }) {
     <main className="pt-16 font-sans">
       <SectionRail stops={RAIL} />
       <div id="top">
-        <HomeHero />
+        <HomeHero
+          onDiscovery={() => {
+            setEngagement('discovery');
+            const target = document.getElementById('get-started');
+            if (target) scrollToElement(target);
+          }}
+        />
       </div>
       <div id="track-record" className="scroll-mt-16">
         <OperatorProof />
@@ -55,7 +69,7 @@ export function HomePage({ insights }: { insights: Insight[] }) {
       <div id="sectors" className="scroll-mt-16">
         <SectorStories />
       </div>
-      <VelocityMarquee items={MARQUEE} />
+      <VelocityMarquee items={MARQUEE} label="sectors" />
       <HomeEngagements selected={engagement} onSelect={setEngagement} />
       <div id="insights" className="scroll-mt-16">
         <OperatorInsights insights={insights} />

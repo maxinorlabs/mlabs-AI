@@ -377,7 +377,7 @@ const INVEST: VenturePageData = {
       },
       {
         q: 'What stage and sectors do you focus on?',
-        a: 'Primarily pre-seed to Series A for venture capital, across D2C, Media, Healthcare, Education, BFSI, and Defence Tech -- sectors where our operators have genuine domain depth. M&A engagements span a wider range of stages.',
+        a: 'Primarily pre-seed to Series A for venture capital, across D2C, Media, Healthcare, Education and BFSI -- sectors where our operators have genuine domain depth. M&A engagements span a wider range of stages.',
       },
       {
         q: 'What is the typical holding period for investments?',

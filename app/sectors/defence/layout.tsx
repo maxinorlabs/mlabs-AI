@@ -1,10 +1,4 @@
-import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 
-export const metadata: Metadata = {
-  title: 'Defence Tech | iDEX, DRDO and MoD Procurement Strategy',
-  description: 'Operator-led support for defence tech startups navigating iDEX, DRDO partnerships, MoD procurement, and dual-use technology commercialisation in India.',
-};
-
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
-}
+// Defence is not one of the fifteen sectors in the November 2026 content refresh, so its page is switched off.
+export default function Layout() { notFound(); }

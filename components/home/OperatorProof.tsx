@@ -9,60 +9,89 @@ import { SectionHeader } from '@/components/home/SectionHeader';
 import { NavyBackdrop } from '@/components/motion/NavyBackdrop';
 import { useScrub } from '@/components/motion/useScrub';
 import { EASE_OUT, SETTLE } from '@/lib/motion';
+import { BENCH } from '@/lib/partners';
 import { cn } from '@/lib/utils';
 
-// Figures and career details come from the approved Team page bios. Keep them in step with those bios.
-const RECORDS = [
+// The proof bar from the Website Content Refresh draft (17 Nov 2026), still under partner review: the figures and
+// labels are the draft's, word for word. The stories behind them come from the approved Team page bios and the
+// draft's sector proof. Figures awaiting partner sign-off: 270+ years, US$260M+ (Samir to confirm) and ₹100+ Cr ARR.
+type ProofRecord = {
+  value: number;
+  prefix: string;
+  suffix: string;
+  label: string;
+  who: string;
+  /** One operator's portrait, or several for a figure the whole bench shares. */
+  faces: string[];
+  title: string;
+  role: string;
+  detail: string;
+  /** The Team page anchor, for one operator's figure. */
+  slug?: string;
+};
+
+const BENCH_FACES = BENCH.map((member) => member.image);
+
+const RECORDS: ProofRecord[] = [
+  {
+    value: 270,
+    prefix: '',
+    suffix: '+ years',
+    label: 'Combined operating experience across our partners and entrepreneurs in residence',
+    who: 'Partners & EIRs',
+    faces: BENCH_FACES,
+    title: 'The operators in your corner',
+    role: 'Ten partners and two entrepreneurs in residence',
+    detail: 'Ten partners and two entrepreneurs in residence, each with 16 to 31 years of hands-on operating experience.',
+  },
   {
     value: 260,
     prefix: 'US$',
     suffix: 'M+',
-    label: 'GMV run-rate at SOLV, built as a core founding member',
+    label: 'GMV run-rate at SOLV, built by our founding team',
     who: 'Samir Gupta',
-    image: '/team/samir-gupta-v3.webp',
+    faces: ['/team/samir-gupta-v3.webp'],
     title: 'Building a B2B marketplace at SOLV',
     role: 'Core founding member',
     detail: 'Samir was a core founding member at SOLV, which reached a US$260M+ GMV run-rate. His career spans e-commerce, B2B marketplaces, gaming and BPO, including business leadership at Bzinga and Paytm.',
     slug: 'samir-gupta',
   },
   {
+    value: 1500,
+    prefix: '₹',
+    suffix: ' Cr',
+    label: 'Category revenue scaled by our retail partner',
+    who: 'Zubair Patel',
+    faces: ['/team/zubair-patel-v3.webp'],
+    title: 'Operating across fashion, beauty and lifestyle',
+    role: 'Retail and P&L leadership',
+    detail: "Grew category revenue from ₹250 Cr to ₹1,500 Cr at Future Lifestyle Fashions; built 60+ private-label brands (about 25% of revenue) and delivered about 600 bps of margin expansion at Health & Glow; led Etam's India market entry; took a business online in 60 days, adding ₹100+ Cr.",
+    slug: 'zubair-patel',
+  },
+  {
     value: 80,
     prefix: '',
-    suffix: 'M+',
-    label: 'users on ZEE5, after a 200-engineer team modernised the platform',
+    suffix: 'M+ users',
+    label: 'OTT platform modernised by our technology partner at ZEE5',
     who: 'Alok Kumar',
-    image: '/team/alok-kumar-v3.webp',
+    faces: ['/team/alok-kumar-v3.webp'],
     title: 'Engineering at the scale of ZEE5',
     role: 'SVP Engineering, ZEE5',
     detail: 'At ZEE5, Alok led a 200-engineer organisation that modernised the platform for 80M+ users. Earlier, he built the engineering function for SOLV, Standard Chartered’s greenfield B2B fintech venture, and held engineering roles at Fidelity and Oracle.',
     slug: 'alok-kumar',
   },
   {
-    value: 1500,
+    value: 100,
     prefix: '₹',
-    suffix: ' Cr+',
-    label: 'of retail categories managed across fashion, beauty and lifestyle',
-    who: 'Zubair Patel',
-    image: '/team/zubair-patel-v3.webp',
-    title: 'Operating across fashion, beauty and lifestyle',
-    role: 'Retail and P&L leadership',
-    detail: 'Zubair has managed retail categories worth over ₹1,500 Cr. His experience spans Shoppers Stop, Future Lifestyle Fashions and Health & Glow, including private label portfolios of 60+ brands and an omnichannel pivot in 60 days.',
-    slug: 'zubair-patel',
-  },
-  {
-    value: 10,
-    prefix: '',
-    suffix: 'x',
-    label: 'revenue growth helped drive at Teleperformance India',
-    who: 'Samir Gupta',
-    image: '/team/samir-gupta-v3.webp',
-    title: 'Growing Teleperformance India',
-    role: 'Business leadership',
-    detail: 'Samir helped drive 10x revenue growth at Teleperformance India. He brings over 25 years of experience building and scaling businesses, and founded Maxinor to build alongside founders as an operator.',
-    slug: 'samir-gupta',
+    suffix: '+ Cr',
+    label: 'ARR built by Maxinor operators',
+    who: 'Maxinor operators',
+    faces: BENCH_FACES.slice(0, 4),
+    title: 'Revenue built, not advised on',
+    role: 'Across the operator bench',
+    detail: 'Every venture gets a bench of functional operators across eight domains, plus a sector lead who has built inside your industry.',
   },
 ];
-
 
 const format = (n: number) => Math.round(n).toLocaleString('en-IN');
 
@@ -105,7 +134,7 @@ function CountUp({ value, prefix, suffix, replay }: { value: number; prefix: str
  * Attributed career experience. Selecting a figure reveals its operator's role and approved biography.
  */
 export function OperatorProof() {
-  const [selected, setSelected] = useState(1);
+  const [selected, setSelected] = useState(0);
   const [picks, setPicks] = useState(() => RECORDS.map(() => 0));
   const record = RECORDS[selected];
   // Scrolling in from the hero, the navy spreads out from where the compass sits, like ink from its centre.
@@ -125,7 +154,7 @@ export function OperatorProof() {
         </SectionHeader>
 
         {/* The numbers, each signed by the operator behind it */}
-        <div role="group" aria-label="Explore operator career experience" className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/20 bg-white/20 lg:grid-cols-4">
+        <div role="group" aria-label="Explore operator career experience" className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/20 bg-white/20 lg:grid-cols-5">
           {RECORDS.map((record, i) => (
             <motion.button
               key={record.label}
@@ -137,22 +166,27 @@ export function OperatorProof() {
                 setPicks((runs) => runs.map((n, j) => (j === i ? n + 1 : n)));
               }}
               className={cn(
-                'press group relative flex flex-col px-4 py-5 text-left transition duration-300 hover:bg-[#162e4e] focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand sm:px-6 sm:py-7',
+                'press group relative flex flex-col px-4 py-5 text-left transition duration-300 hover:bg-[#162e4e] focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand sm:px-6 sm:py-7 lg:px-5',
                 selected === i ? 'bg-[#162e4e]' : 'bg-navy',
+                i === RECORDS.length - 1 && 'col-span-2 lg:col-span-1',
               )}
             >
               {/* A faint rule previews a figure; the orange marker slides over from the last one picked */}
               <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-white/25 transition-transform duration-300 group-hover:scale-x-100" />
               {selected === i && <motion.span aria-hidden="true" layoutId="proof-marker" transition={SETTLE} className="absolute inset-x-0 top-0 z-10 h-0.5 bg-brand" />}
-              <p className="mb-3 whitespace-nowrap font-display text-[clamp(20px,6vw,40px)] font-medium leading-none tracking-tight text-warm-white lg:text-[clamp(28px,3vw,44px)]">
+              <p className="mb-3 whitespace-nowrap font-display text-[clamp(20px,6vw,40px)] font-medium leading-none tracking-tight text-warm-white lg:text-[clamp(24px,2.3vw,34px)]">
                 <CountUp value={record.value} prefix={record.prefix} suffix={record.suffix} replay={picks[i]} />
               </p>
               <p className="mb-4 flex-1 text-xs font-light leading-relaxed text-warm-white/65 sm:mb-6 sm:text-sm">{record.label}</p>
               <p className="flex items-center gap-2 border-t border-white/10 pt-3 text-[11px] text-warm-white/70 sm:gap-2.5 sm:pt-4 sm:text-xs">
-                <span className={cn('relative size-7 shrink-0 overflow-hidden rounded-full bg-white/10 ring-1 transition-shadow duration-300', selected === i ? 'ring-brand' : 'ring-white/20 group-hover:ring-white/50')}>
-                  <Image src={record.image} alt="" fill sizes="28px" className="object-cover object-top" />
+                <span className="flex shrink-0 -space-x-2">
+                  {record.faces.slice(0, 3).map((face, f) => (
+                    <span key={face} className={cn(f === 2 && 'hidden sm:block', 'relative size-7 overflow-hidden rounded-full bg-white/10 ring-1 transition-shadow duration-300', selected === i ? 'ring-brand' : 'ring-white/20 group-hover:ring-white/50')}>
+                      <Image src={face} alt="" fill sizes="28px" className="object-cover object-top" />
+                    </span>
+                  ))}
                 </span>
-                {record.who}
+                <span className="min-w-0 truncate">{record.who}</span>
               </p>
             </motion.button>
           ))}
@@ -169,15 +203,26 @@ export function OperatorProof() {
               )}
             >
               <div className="flex items-start gap-4">
-                <Image src={item.image} alt={item.who} width={64} height={64} className="size-16 shrink-0 rounded-xl object-cover object-top" />
+                {item.faces.length === 1 ? (
+                  <Image src={item.faces[0]} alt={item.who} width={64} height={64} className="size-16 shrink-0 rounded-xl object-cover object-top" />
+                ) : (
+                  // The whole bench, as a small grid of portraits
+                  <span className="grid w-24 shrink-0 grid-cols-4 gap-1">
+                    {item.faces.map((face) => (
+                      <span key={face} className="relative aspect-square overflow-hidden rounded-sm bg-white/10">
+                        <Image src={face} alt="" fill sizes="24px" className="object-cover object-top" />
+                      </span>
+                    ))}
+                  </span>
+                )}
                 <div>
                   <p className="font-display text-lg font-medium">{item.who}</p>
                   <p className="mt-1 text-xs leading-relaxed text-warm-white/75">{item.role}</p>
-                  <Link href={`/team#${item.slug}`} className="mt-2 inline-flex min-h-11 items-center gap-2 text-xs font-medium underline decoration-white/40 underline-offset-4 transition-colors duration-300 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-brand">Read the biography<ArrowUpRight aria-hidden="true" className="size-3.5" /></Link>
+                  <Link href={item.slug ? `/team#${item.slug}` : '/team'} className="mt-2 inline-flex min-h-11 items-center gap-2 text-xs font-medium underline decoration-white/40 underline-offset-4 transition-colors duration-300 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-brand">{item.slug ? 'Read the biography' : 'Meet the operators'}<ArrowUpRight aria-hidden="true" className="size-3.5" /></Link>
                 </div>
               </div>
               <div>
-                <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.22em] text-warm-white/65">Career experience · before Maxinor</p>
+                <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.22em] text-warm-white/65">{item.slug ? 'Career experience · before Maxinor' : 'The operator bench'}</p>
                 <h3 className="font-display text-2xl font-medium leading-tight tracking-tight">{item.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-warm-white/80">{item.detail}</p>
               </div>

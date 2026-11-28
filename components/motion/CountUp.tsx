@@ -11,19 +11,23 @@ export function CountUp({ value, duration = 1.4 }: { value: string; duration?: n
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });
   const reduceMotion = useReducedMotion();
-  const match = value.match(/^(\D*)(\d+(?:\.\d+)?)(.*)$/);
+  // The number may carry thousands separators ("₹1,500 Cr"), which count with it rather than ending it.
+  const match = value.match(/^(\D*)(\d[\d,]*(?:\.\d+)?)(.*)$/);
 
   useEffect(() => {
     if (!inView || reduceMotion || !match || !ref.current) return;
     const [, prefix, number, suffix] = match;
-    const target = parseFloat(number);
+    const grouped = number.includes(',');
+    const target = parseFloat(number.replace(/,/g, ''));
     const decimals = number.includes('.') ? number.split('.')[1].length : 0;
     const el = ref.current;
+    const format = (v: number) =>
+      grouped ? v.toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) : v.toFixed(decimals);
     const controls = animate(0, target, {
       duration,
       ease: [0.22, 1, 0.36, 1],
       onUpdate: (v) => {
-        el.textContent = `${prefix}${v.toFixed(decimals)}${suffix}`;
+        el.textContent = `${prefix}${format(v)}${suffix}`;
       },
     });
     return () => controls.stop();

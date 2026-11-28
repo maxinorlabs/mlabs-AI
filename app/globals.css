@@ -110,6 +110,12 @@ body {
   animation: draw-down 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Hero route cells: a bar fills along the foot of the route the turning headline is on, for as long as it holds. */
+@keyframes hero-hold {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 /* Orange headline words: a highlight passes across once, after the words have risen. */
 @keyframes shimmer {
   from { background-position: 100% 0; }

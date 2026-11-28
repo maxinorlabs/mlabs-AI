@@ -29,11 +29,11 @@ const gtmId = 'GTM-NKV82HD9';
 export const metadata: Metadata = {
   metadataBase: METADATA_BASE,
   title: {
-    default: "Maxinor | India's 1st Operator Led AI Venture Studio",
+    default: "Maxinor: India's Operator-Led AI Venture Studio",
     template: '%s | Maxinor',
   },
-  description: "India's first operator-led venture studio. We build, scale, and back startups, SMEs, and corporates through hands-on execution, not just capital.",
-  keywords: ['venture studio India', 'operator led venture studio', 'startup studio India', 'venture building', 'SME growth', 'Maxinor'],
+  description: "Former CXOs from Microsoft, ZEE5, Future Group and ITC help founders build, scale and raise. AI-first venture building and milestone-linked capital.",
+  keywords: ['operator-led venture studio', 'AI-native', 'agentic AI', 'venture building', 'go-to-market (GTM)', 'product-market fit', 'unit economics', 'capital-efficient growth', 'Series A readiness', 'fractional CXO', 'embedded finance', 'quick commerce', 'D2C', 'B2B SaaS', 'Bharat', 'digital public infrastructure', 'venture studio India', 'Maxinor'],
   authors: [{ name: 'Maxinor', url: SITE_URL }],
   creator: 'Maxinor',
   openGraph: {
@@ -41,14 +41,14 @@ export const metadata: Metadata = {
     locale: 'en_IN',
     url: SITE_URL,
     siteName: 'Maxinor',
-    title: "Maxinor | India's 1st Operator Led AI Venture Studio",
-    description: "India's first operator-led venture studio. We build, scale, and back startups, SMEs, and corporates through hands-on execution, not just capital.",
-    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: "Maxinor | India's 1st Operator Led AI Venture Studio" }],
+    title: "Maxinor: India's Operator-Led AI Venture Studio",
+    description: "Former CXOs from Microsoft, ZEE5, Future Group and ITC help founders build, scale and raise. AI-first venture building and milestone-linked capital.",
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: "Maxinor: India's Operator-Led AI Venture Studio" }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: "Maxinor | India's 1st Operator Led AI Venture Studio",
-    description: "India's first operator-led venture studio. Hands-on execution, not just capital.",
+    title: "Maxinor: India's Operator-Led AI Venture Studio",
+    description: "Former CXOs from Microsoft, ZEE5, Future Group and ITC help founders build, scale and raise. AI-first venture building and milestone-linked capital.",
     images: ['/opengraph-image'],
   },
   icons: {

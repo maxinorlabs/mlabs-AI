@@ -108,7 +108,16 @@ export function Navbar() {
         { name: 'BFSI', path: '/sectors/bfsi' },
         { name: 'Media', path: '/sectors/media' },
         { name: 'Education', path: '/sectors/education' },
-        { name: 'Defence', path: '/sectors/defence' },
+        { name: 'Retail & Fashion', path: '/sectors/retail-fashion' },
+        { name: 'FMCG, Food & Beverages', path: '/sectors/fmcg' },
+        { name: 'B2B Commerce', path: '/sectors/b2b-commerce' },
+        { name: 'Consumer Internet', path: '/sectors/consumer-internet' },
+        { name: 'Enterprise SaaS', path: '/sectors/enterprise-saas' },
+        { name: 'Tech-enabled Services', path: '/sectors/tech-enabled-services' },
+        { name: 'Public Sector & Social Impact', path: '/sectors/public-sector' },
+        { name: 'Logistics & Supply Chain', path: '/sectors/logistics' },
+        { name: 'Travel & Hospitality', path: '/sectors/travel-hospitality' },
+        { name: 'LegalTech & RegTech', path: '/sectors/legaltech' },
       ],
     },
     {
@@ -129,8 +138,9 @@ export function Navbar() {
           name: 'Scale',
           path: '/capabilities#scale',
           subItems: [
-            { name: 'Growth (GTM, Sales & Partnerships)', path: '/capabilities/growth-revenue' },
-            { name: 'Operations', path: '/capabilities/operations' },
+            { name: 'Growth: GTM, Sales & Partnerships', path: '/capabilities/growth-revenue' },
+            { name: 'Operations & CX', path: '/capabilities/operations' },
+            { name: 'People & Org', path: '/capabilities/talent-culture' },
             { name: 'Finance & Accounting', path: '/capabilities/finance-accounting' },
           ],
         },
@@ -140,6 +150,7 @@ export function Navbar() {
           subItems: [
             { name: 'Venture Capital', path: '/capabilities/venture-capital' },
             { name: 'M&A', path: '/capabilities/mergers-acquisitions' },
+            { name: 'Legal & Compliance', path: '/capabilities/legal' },
           ],
         },
       ],
@@ -288,13 +299,16 @@ export function Navbar() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 10 }}
-                      className="absolute top-full left-0 bg-navy text-warm-white border border-grey/30 rounded-2xl shadow-2xl py-3 mt-2"
-                      style={{ minWidth: '13rem' }}
+                      // A long list (the fifteen sectors) sits in two columns, so it fits a short laptop window.
+                      className={`absolute top-full left-0 bg-navy text-warm-white border border-grey/30 rounded-2xl shadow-2xl py-3 mt-2 ${
+                        link.dropdown!.length > 9 ? 'grid grid-cols-2' : ''
+                      }`}
+                      style={{ minWidth: link.dropdown!.length > 9 ? '30rem' : '13rem' }}
                     >
                       {link.dropdown!.map((sub, si) => (
                         <div
                           key={sub.path}
-                          className="relative"
+                          className={`relative ${sub.header ? 'col-span-2' : ''}`}
                           onMouseEnter={() => sub.subItems && openSub(sub.name)}
                           onMouseLeave={() => sub.subItems && scheduleCloseSub()}
                         >
