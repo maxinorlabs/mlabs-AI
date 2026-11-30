@@ -34,14 +34,14 @@ function ContactIntro() {
           href="https://www.linkedin.com/company/maxinor"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-navy/65 transition-colors hover:text-brand"
+          className="relative inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-navy/65 transition-colors before:absolute before:-inset-x-1 before:-inset-y-3 hover:text-brand"
         >
           <Linkedin className="h-4 w-4" aria-hidden="true" />
           LinkedIn
         </Link>
         <Link
           href="mailto:mango@mlabs.co.in"
-          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-navy/65 transition-colors hover:text-brand"
+          className="relative inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-navy/65 transition-colors before:absolute before:-inset-x-1 before:-inset-y-3 hover:text-brand"
         >
           <Mail className="h-4 w-4" aria-hidden="true" />
           Email

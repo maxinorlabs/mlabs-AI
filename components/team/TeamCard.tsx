@@ -90,7 +90,7 @@ export function TeamCard({ member, id }: { member: TeamMember; id: string }) {
           <button
             type="button"
             onClick={() => dialogRef.current?.showModal()}
-            className="pointer-events-auto relative z-10 mt-1.5 self-start text-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="pointer-events-auto relative z-10 mt-1.5 self-start text-sm font-medium text-brand underline-offset-4 before:absolute before:-inset-x-2 before:-inset-y-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             Read more<span className="sr-only"> about {member.name}</span>
           </button>

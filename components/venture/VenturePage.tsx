@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { SectionRail, type RailStop } from '@/components/home/SectionRail';
 import { CapabilityTiles, ClosingEnquiry, CourseLine, Faq, PageHero, PainGrid, PlanStack } from '@/components/inner/InnerSections';
 import { RouteCompass } from '@/components/page/Paper';
+import { CapitalStages } from './CapitalStages';
 import { VENTURE_PAGES, type VenturePageData } from './venturePages';
 
 // One route page (Venture Build, Scale or Invest), built from the approved Home sections: the opening with the
@@ -23,6 +24,7 @@ export function VenturePage({ id, afterProblem }: { id: string; afterProblem?: R
   const rail: RailStop[] = [
     { id: 'top', label: page.name },
     { id: 'the-problem', label: page.pains.eyebrow, dark: true },
+    ...(page.stages ? [{ id: 'capital-follows', label: page.stages.eyebrow }] : []),
     { id: 'what-we-cover', label: page.engines.eyebrow },
     { id: processId, label: process.eyebrow, dark: true },
     { id: 'questions', label: 'Common questions' },
@@ -53,6 +55,11 @@ export function VenturePage({ id, afterProblem }: { id: string; afterProblem?: R
       <div id="the-problem" className="scroll-mt-16">
         <PainGrid {...page.pains} />
       </div>
+      {page.stages && (
+        <div id="capital-follows" className="scroll-mt-16">
+          <CapitalStages {...page.stages} />
+        </div>
+      )}
       {afterProblem}
       <div id="what-we-cover" className="scroll-mt-16">
         <CapabilityTiles {...page.engines} />

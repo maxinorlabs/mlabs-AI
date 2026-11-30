@@ -94,10 +94,12 @@ function SectorPhoto({ page }: { page: SectorPageData }) {
         className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         style={{ objectPosition: photo.position }}
       />
-      <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-navy via-navy/30 to-navy/0" />
+      {/* The caption here is tall (label, a two-line name and the turning figures), so the scrim reaches higher and
+          holds its depth longer than on a reel card, or the small label sits on bare photo. */}
+      <div className="absolute inset-0 bg-gradient-to-t from-navy from-10% via-navy/30 via-60% to-navy/0" />
       <div aria-hidden="true" className="absolute inset-0 bg-navy/20 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100" />
       <div className="absolute inset-x-0 bottom-0 p-5 text-warm-white transition-transform duration-300 ease-out group-hover:-translate-y-1 md:p-6">
-        <p className={cn(META, 'mb-1 text-warm-white/70')}>{page.sector}</p>
+        <p className={cn(META, 'mb-1 text-warm-white/85')}>{page.sector}</p>
         <p className="font-display text-3xl font-medium">{page.name}</p>
         {figures.length > 0 && <HeroFigures figures={figures} turn={turn} index={index} holdMs={holdMs} />}
       </div>

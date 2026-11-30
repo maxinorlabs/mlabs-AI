@@ -161,7 +161,7 @@ export default async function BlogPostPage({ params }: Props) {
                       href={authorProfile.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-sm font-semibold underline decoration-navy/30 underline-offset-4 transition-colors duration-300 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-brand"
+                      className="relative inline-flex items-center gap-1 text-sm font-semibold underline decoration-navy/30 before:absolute before:-inset-x-1 before:-inset-y-2 underline-offset-4 transition-colors duration-300 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-brand"
                     >
                       By {post.author}
                       <ArrowUpRight aria-hidden="true" className="size-3.5" />

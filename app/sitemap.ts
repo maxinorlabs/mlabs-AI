@@ -35,6 +35,7 @@ const pageRoutes = [
   { path: '/scale', priority: 0.8, changeFrequency: 'monthly' as const },
   { path: '/build', priority: 0.8, changeFrequency: 'monthly' as const },
   { path: '/investment', priority: 0.8, changeFrequency: 'monthly' as const },
+  { path: '/invest', priority: 0.8, changeFrequency: 'monthly' as const },
   { path: '/capability-centre', priority: 0.75, changeFrequency: 'monthly' as const },
   { path: '/sme', priority: 0.8, changeFrequency: 'monthly' as const },
   { path: '/corporate', priority: 0.8, changeFrequency: 'monthly' as const },
@@ -42,6 +43,7 @@ const pageRoutes = [
   { path: '/team', priority: 0.75, changeFrequency: 'monthly' as const },
   { path: '/blog', priority: 0.9, changeFrequency: 'daily' as const },
   { path: '/contact', priority: 0.7, changeFrequency: 'yearly' as const },
+  { path: '/faq', priority: 0.5, changeFrequency: 'monthly' as const },
   { path: '/privacy', priority: 0.3, changeFrequency: 'yearly' as const },
   { path: '/terms', priority: 0.3, changeFrequency: 'yearly' as const },
 ];

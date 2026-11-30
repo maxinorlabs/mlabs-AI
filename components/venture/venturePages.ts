@@ -1,6 +1,7 @@
 import type { Heading, Plan } from '@/components/inner/InnerSections';
 import type { Route } from '@/components/page/Paper';
 import type { TextPart } from '@/components/motion/RevealText';
+import type { CapitalStagesData } from './CapitalStages';
 import { typesetAll } from '@/lib/typeset';
 
 // The words of the three route pages, Venture Build, Scale and Invest, exactly as on the live site. Only the design
@@ -18,6 +19,8 @@ export type VenturePageData = {
     secondary: { label: string; href: string };
   };
   pains: Heading & { items: { title: string; body: string }[] };
+  /** Invest only: how capital follows execution, as three stages pinned while the page scrolls. */
+  stages?: CapitalStagesData;
   /** The capabilities on this route, keyed by their page, each with the live page's own title and list. */
   engines: Heading & { items: { href: string; title: string; items: string[] }[] };
   /** How the work runs: Build's phases along a course, or the ways in as the stack of photo cards. */
@@ -297,6 +300,30 @@ const INVEST: VenturePageData = {
       {
         title: 'The Deal Quality Problem',
         body: 'Whether it is a fresh investment or an acquisition, finding counterparties with real traction, real teams, and real operator depth is the hardest part -- and the part most diligence processes get wrong.',
+      },
+    ],
+  },
+  // New on 29 Nov 2026, from the hero, the Venture Capital capability and this page's questions. The stage titles,
+  // the eyebrow and the end of the third line still need Shilpa's sign-off.
+  stages: {
+    eyebrow: 'Evidence, not conviction',
+    heading: [{ text: 'Capital that follows ' }, { text: 'execution.', className: 'text-brand' }],
+    intro: 'A traditional VC evaluates from the outside. We evaluate from the inside.',
+    items: [
+      {
+        label: 'Before the term sheet',
+        title: 'Operator-validated diligence',
+        body: 'Maxinor deploys capital with something most deal flow does not have: an operator already inside the business.',
+      },
+      {
+        label: 'At the term sheet',
+        title: 'Milestone-linked capital',
+        body: 'We set measurable milestones at the start of every engagement. If we do not hit them, we diagnose why and adjust.',
+      },
+      {
+        label: 'After the term sheet',
+        title: 'Post-investment operator support',
+        body: 'Capital is easy. Execution after capital is where most early-stage investments fail, so the operator stays in.',
       },
     ],
   },

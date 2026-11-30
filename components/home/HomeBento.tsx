@@ -1343,7 +1343,7 @@ export function HomeBento() {
           </SectionHeader>
         )}
 
-        <CapabilityColumns detail={HOME_GROUP_DETAIL} />
+        <CapabilityColumns detail={HOME_GROUP_DETAIL} labelOnly />
       </div>
     </section>
   );
@@ -1353,42 +1353,50 @@ export function HomeBento() {
 // `rest` is the remainder of a longer line: the first phrase shows, and the rest opens on a small sheet on demand.
 export type GroupDetail = { description: string; rest?: string; href: string; cta: string };
 
-// A group's line. With more to say, a "More" toggle opens the rest on a white sheet laid over the tiles below, so
-// nothing on the page moves. Pointing opens it on a mouse; a tap or a key toggles it; leaving or Escape closes it.
-function GroupLine({ detail }: { detail: GroupDetail }) {
+// A group's head: its label with "More" on the same row, then its line below. Holding "More" on the label's row keeps
+// it in the same place in every column, however long each line runs, so the three heads line up. "More" opens the
+// rest of the line on a white sheet laid over the tiles below, so nothing on the page moves. Pointing opens it on a
+// mouse; a tap or a key toggles it; leaving or Escape closes it.
+function GroupHead({ label, detail, labelOnly }: { label: React.ReactNode; detail?: GroupDetail; labelOnly?: boolean }) {
   const [open, setOpen] = useState(false);
   const id = useId();
-  if (!detail.rest) return <p className="mb-4 text-pretty text-sm leading-snug text-grey/80 lg:min-h-10">{detail.description}</p>;
+  if (!detail || labelOnly) return <div className="mb-3">{label}</div>;
+  const rest = detail.rest;
   return (
     <div
-      className="relative mb-4 lg:min-h-10"
-      onPointerEnter={(event) => event.pointerType === 'mouse' && setOpen(true)}
-      onPointerLeave={(event) => event.pointerType === 'mouse' && setOpen(false)}
+      className="relative mb-4"
+      onPointerEnter={(event) => rest && event.pointerType === 'mouse' && setOpen(true)}
+      onPointerLeave={(event) => rest && event.pointerType === 'mouse' && setOpen(false)}
       onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
     >
-      <p className="text-pretty text-sm leading-snug text-grey/80">
-        {detail.description}{' '}
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={id}
-          onClick={() => setOpen((o) => !o)}
-          className="press inline-flex items-center gap-0.5 font-medium text-navy underline decoration-navy/20 underline-offset-4 transition duration-300 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        >
-          More
-          <ChevronDown aria-hidden="true" className={cn('size-3.5 transition-transform duration-300 ease-out', open && 'rotate-180')} />
-        </button>
-      </p>
-      <div
-        id={id}
-        role="region"
-        className={cn(
-          'absolute inset-x-0 top-full z-20 mt-2 rounded-xl border border-navy/[0.08] bg-white p-4 text-pretty text-sm leading-snug text-grey shadow-[0_12px_24px_-16px_rgba(11,31,59,0.35)] transition-[opacity,translate,visibility] duration-300 ease-out',
-          open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1 opacity-0',
+      <div className="mb-2 flex items-center justify-between gap-3">
+        {label}
+        {rest && (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={id}
+            onClick={() => setOpen((o) => !o)}
+            className="press relative inline-flex shrink-0 items-center gap-0.5 text-sm font-medium text-navy underline decoration-navy/20 underline-offset-4 transition duration-300 before:absolute before:-inset-x-2 before:-inset-y-3 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
+            More
+            <ChevronDown aria-hidden="true" className={cn('size-3.5 transition-transform duration-300 ease-out', open && 'rotate-180')} />
+          </button>
         )}
-      >
-        {detail.rest}
       </div>
+      <p className="text-pretty text-sm leading-snug text-grey/80 lg:min-h-10">{detail.description}</p>
+      {rest && (
+        <div
+          id={id}
+          role="region"
+          className={cn(
+            'absolute inset-x-0 top-full z-20 mt-2 rounded-xl border border-navy/[0.08] bg-white p-4 text-pretty text-sm leading-snug text-grey shadow-[0_12px_24px_-16px_rgba(11,31,59,0.35)] transition-[opacity,translate,visibility] duration-300 ease-out',
+            open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1 opacity-0',
+          )}
+        >
+          {rest}
+        </div>
+      )}
     </div>
   );
 }
@@ -1408,7 +1416,9 @@ const readFine = () => window.matchMedia(FINE_POINTER).matches;
 // Reading order for the relay: down each column, then on to the next.
 const RELAY_ORDER = GROUPS.flatMap((g) => ITEMS.filter((it) => it.group === g.id).map((it) => it.name));
 
-export function CapabilityColumns({ detail }: { detail?: Record<string, GroupDetail> }) {
+// `labelOnly` keeps just the small label above each column (Home, picked 30 Nov 2026), while `detail` still points the
+// labels and the closing links at the venture pages.
+export function CapabilityColumns({ detail, labelOnly }: { detail?: Record<string, GroupDetail>; labelOnly?: boolean }) {
   const reduceMotion = useReducedMotion();
   const relayWanted = useContext(RelayContext);
   const grid = useRef<HTMLDivElement>(null);
@@ -1433,14 +1443,19 @@ export function CapabilityColumns({ detail }: { detail?: Record<string, GroupDet
         const more = detail?.[g.id];
         return (
           <Reveal key={g.id} delay={i * STAGGER} className="group/col flex scroll-mt-24 flex-col" id={more ? g.id : undefined}>
-            <Link
-              href={more ? more.href : `/capabilities#${g.id}`}
-              className="relative before:absolute before:-inset-x-2 before:-inset-y-3 mb-3 inline-flex items-center gap-2 self-start text-sm font-medium text-navy/55 transition-colors duration-300 ease-out hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand group-has-[.tile:is(:hover,:focus-visible,[data-relay])]/col:text-navy"
-            >
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-brand transition-transform duration-300 group-has-[.tile:is(:hover,:focus-visible,[data-relay])]/col:scale-150" />
-              {g.name}
-            </Link>
-            {more && <GroupLine detail={more} />}
+            <GroupHead
+              detail={more}
+              labelOnly={labelOnly}
+              label={
+                <Link
+                  href={more ? more.href : `/capabilities#${g.id}`}
+                  className="relative inline-flex items-center gap-2 text-sm font-medium text-navy/55 transition-colors duration-300 ease-out before:absolute before:-inset-x-2 before:-inset-y-3 hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand group-has-[.tile:is(:hover,:focus-visible,[data-relay])]/col:text-navy"
+                >
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-brand transition-transform duration-300 group-has-[.tile:is(:hover,:focus-visible,[data-relay])]/col:scale-150" />
+                  {g.name}
+                </Link>
+              }
+            />
             <div className="grid flex-1 gap-4 sm:grid-cols-2 lg:flex lg:flex-col lg:gap-5">
               {ITEMS.filter((it) => it.group === g.id).map((it, j) => (
                 <Tile key={it.name} item={it} still={!!reduceMotion} column={i} autoplay={!relayRuns && i === 0 && j === 0} relay={relayFor(it.name)} />
