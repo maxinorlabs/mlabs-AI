@@ -58,4 +58,9 @@ export const authorProfiles: Record<string, AuthorProfile> = {
     role: 'Manager, Venture Operations',
     linkedin: 'https://www.linkedin.com/in/aptepushkar/',
   },
+  'Zubair Patel': {
+    name: 'Zubair Patel',
+    role: 'Partner, Retail',
+    linkedin: 'https://www.linkedin.com/in/zubairpatel/',
+  },
 };
