@@ -40,6 +40,7 @@ import {
 } from 'lucide-react';
 import type { Card } from '@/components/home/capabilitySteps';
 import type { TextPart } from '@/components/motion/RevealText';
+import type { SecondDesign } from './SecondSection';
 import { SECTOR_PHOTOS, leadNames, sectors } from '@/lib/sectors';
 import { typesetAll } from '@/lib/typeset';
 
@@ -53,12 +54,15 @@ export type SectorPageData = {
   name: string;
   /** The sector's full name, as on the Home reel card. */
   sector: string;
-  /** `cta` is the main button's label; it defaults to "Talk to the team". */
-  hero: { eyebrow: string; headline: TextPart[]; body: string; photo: Photo; cta?: string };
+  /** The design of the section after the opening (the founder quotes, or what we fix); an inbox by default. */
+  second?: SecondDesign;
+  /** `cta` is the main button's label; it defaults to "Talk to the team". `note` is the small trust line under the body. */
+  hero: { eyebrow: string; headline: TextPart[]; body: string; photo: Photo; cta?: string; note?: string };
   // A sector whose full blueprint isn't ready leaves out everything between the hero and the close.
   quotes?: { eyebrow: string; heading: TextPart[]; items: string[] };
   walls?: { eyebrow: string; heading: TextPart[]; items: { title: string; body: string; steps: Card[] }[] };
-  engage?: { eyebrow: string; heading: TextPart[]; items: string[] };
+  /** An item is a short line, or a title with a sentence on what the work covers. */
+  engage?: { eyebrow: string; heading: TextPart[]; items: (string | { title: string; body: string })[] };
   stack?: {
     eyebrow: string;
     heading: TextPart[];
@@ -70,16 +74,20 @@ export type SectorPageData = {
   operators?: {
     eyebrow: string;
     heading: TextPart[];
+    /** Show `people` as written here instead of the sector's leads from lib/sectors.ts. */
+    own?: boolean;
     people: { name: string; role: string; bg: string; depth: string; slug: string; image: string }[];
   };
   // The old closing button's "Start the conversation" is carried by the enquiry form's own heading.
-  close: { eyebrow: string; heading: TextPart[]; body: string };
+  /** `note` is the small line under the body, such as a disclaimer. */
+  close: { eyebrow: string; heading: TextPart[]; body: string; note?: string };
 };
 
 const BFSI: SectorPageData = {
   id: 'bfsi',
   name: 'BFSI',
   sector: 'Banking, Financial Services & Insurance',
+  second: 'stage',
   hero: {
     eyebrow: 'Sector · BFSI',
     headline: [
@@ -195,12 +203,12 @@ const BFSI: SectorPageData = {
     eyebrow: 'FinTech Sub-Verticals',
     heading: [{ text: 'Who we work with ' }, { text: 'in BFSI.', className: 'text-brand' }],
     items: [
-      { name: 'Lending', desc: 'NBFC, P2P, BNPL, embedded credit. Risk model design, portfolio calibration, regulatory licensing.', photo: { src: '/images/photos/bfsi-lending.webp', position: '50% 30%' } },
-      { name: 'Payments', desc: 'UPI products, payment gateways, wallet infrastructure, merchant acquiring.', photo: { src: '/images/photos/bfsi-payments.webp', position: '50% 35%' } },
-      { name: 'Insurtech', desc: 'Digital distribution, claims automation, embedded insurance, IRDAI compliance architecture.', photo: { src: '/images/photos/bfsi-insurtech.webp', position: '50% 25%' } },
-      { name: 'Wealthtech', desc: 'Demat, investment platforms, robo-advisory, SEBI-registered product architecture.', photo: { src: '/images/photos/bfsi-wealthtech.webp', position: '50% 25%' } },
-      { name: 'Embedded Finance', desc: 'Banking-as-a-service, credit-in-checkout, embedded accounts for non-financial platforms.', photo: { src: '/images/photos/bfsi-embedded-finance.webp', position: '50% 25%' } },
-      { name: 'Core Banking SaaS', desc: 'B2B technology for banks and NBFCs: CBS modernisation, API banking, digital transformation.', photo: { src: '/images/photos/bfsi-core-banking.webp', position: '50% 45%' } },
+      { name: 'Lending', desc: 'NBFC, P2P, BNPL, embedded credit. Risk model design, portfolio calibration, regulatory licensing.', photo: { src: '/images/photos/bfsi-lending-tech.webp', position: '50% 30%' } },
+      { name: 'Payments', desc: 'UPI products, payment gateways, wallet infrastructure, merchant acquiring.', photo: { src: '/images/photos/bfsi-payments-tech.webp', position: '50% 35%' } },
+      { name: 'Insurtech', desc: 'Digital distribution, claims automation, embedded insurance, IRDAI compliance architecture.', photo: { src: '/images/photos/bfsi-insurtech-tech.webp', position: '50% 25%' } },
+      { name: 'Wealthtech', desc: 'Demat, investment platforms, robo-advisory, SEBI-registered product architecture.', photo: { src: '/images/photos/bfsi-wealthtech-tech.webp', position: '50% 25%' } },
+      { name: 'Embedded Finance', desc: 'Banking-as-a-service, credit-in-checkout, embedded accounts for non-financial platforms.', photo: { src: '/images/photos/bfsi-embedded-finance-tech.webp', position: '50% 25%' } },
+      { name: 'Core Banking SaaS', desc: 'B2B technology for banks and NBFCs: CBS modernisation, API banking, digital transformation.', photo: { src: '/images/photos/bfsi-core-banking-tech.webp', position: '50% 45%' } },
     ],
   },
   operators: {
@@ -228,6 +236,7 @@ const D2C: SectorPageData = {
   id: 'd2c',
   name: 'D2C',
   sector: 'Consumer Brands & Retail',
+  second: 'inbox',
   hero: {
     eyebrow: 'Sector · D2C & Consumer',
     headline: [
@@ -345,12 +354,12 @@ const D2C: SectorPageData = {
     eyebrow: 'Consumer Sub-Verticals',
     heading: [{ text: 'Who we work with ' }, { text: 'in D2C and Consumer.', className: 'text-brand' }],
     items: [
-      { name: 'Food & Beverage', desc: 'Health foods, snacking, beverages, and functional nutrition brands scaling from DTC to modern trade.', photo: { src: '/images/photos/d2c-food.webp', position: '50% 35%' } },
-      { name: 'Personal Care & Beauty', desc: 'Skincare, haircare, cosmetics and wellness brands navigating the shift from D2C launch to omnichannel scale.', photo: { src: '/images/photos/d2c-beauty.webp', position: '50% 35%' } },
-      { name: 'Fashion & Apparel', desc: 'Apparel and accessories brands managing inventory complexity, sizing, and the returns problem at scale.', photo: { src: '/images/photos/d2c-fashion.webp', position: '50% 35%' } },
-      { name: 'Home & Living', desc: 'Home decor, kitchenware, and lifestyle brands building repeat purchase in a low-frequency category.', photo: { src: '/images/photos/d2c-home.webp', position: '50% 35%' } },
-      { name: 'Health & Supplements', desc: 'Nutraceuticals, supplements, devices operating in a regulated, trust-sensitive category.', photo: { src: '/images/photos/d2c-supplements.webp', position: '50% 35%' } },
-      { name: 'Pet Care', desc: "India's fastest-growing consumer category: pet food, accessories, and services brands scaling on strong repeat economics.", photo: { src: '/images/photos/d2c-pet-care.webp', position: '50% 35%' } },
+      { name: 'Food & Beverage', desc: 'Health foods, snacking, beverages, and functional nutrition brands scaling from DTC to modern trade.', photo: { src: '/images/photos/d2c-food-tech.webp', position: '50% 35%' } },
+      { name: 'Personal Care & Beauty', desc: 'Skincare, haircare, cosmetics and wellness brands navigating the shift from D2C launch to omnichannel scale.', photo: { src: '/images/photos/d2c-beauty-tech.webp', position: '50% 35%' } },
+      { name: 'Fashion & Apparel', desc: 'Apparel and accessories brands managing inventory complexity, sizing, and the returns problem at scale.', photo: { src: '/images/photos/d2c-fashion-tech.webp', position: '50% 35%' } },
+      { name: 'Home & Living', desc: 'Home decor, kitchenware, and lifestyle brands building repeat purchase in a low-frequency category.', photo: { src: '/images/photos/d2c-home-tech.webp', position: '50% 35%' } },
+      { name: 'Health & Supplements', desc: 'Nutraceuticals, supplements, devices operating in a regulated, trust-sensitive category.', photo: { src: '/images/photos/d2c-supplements-tech.webp', position: '50% 35%' } },
+      { name: 'Pet Care', desc: "India's fastest-growing consumer category: pet food, accessories, and services brands scaling on strong repeat economics.", photo: { src: '/images/photos/d2c-pet-care-tech.webp', position: '50% 35%' } },
     ],
   },
   operators: {
@@ -378,57 +387,82 @@ const HEALTHCARE: SectorPageData = {
   id: 'healthcare',
   name: 'Healthcare',
   sector: 'HealthTech & Clinical Tools',
+  // Shilpa's revised healthcare copy of 1 December 2026, word for word.
+  second: 'split',
   hero: {
     eyebrow: 'Sector · Healthcare',
     headline: [
       { text: 'Healthcare technology in India is not a product problem. ' },
       { text: 'It is a deployment problem.', className: 'text-brand' },
     ],
-    body: 'Most HealthTech companies have working technology. The ones that scale are the ones that figure out hospital procurement, clinical workflow integration, and the path from pilot to standardised product before they run out of runway.',
+    body: 'Most HealthTech companies have technology that works. The ones that scale earn the trust of clinicians, fit into real hospital workflows, meet regulatory and patient-data requirements, and turn successful pilots into a standard product — before they run out of runway.',
+    note: 'Built for how Indian healthcare actually works — hospitals, nursing homes, diagnostic chains, insurers and public health programmes.',
     photo: SECTOR_PHOTOS.healthcare,
   },
   quotes: {
     eyebrow: 'What Clients Come to Us For',
-    heading: [{ text: 'Founder quotes we hear ' }, { text: 'every week.', className: 'text-brand' }],
+    heading: [{ text: 'What HealthTech founders tell us ' }, { text: 'every week.', className: 'text-brand' }],
     items: [
       '"We have 15 hospital clients but every deployment is custom. We can\'t standardise without losing deals."',
       '"We\'re growing ARR but professional services are eating 60% of revenue. We need to productise."',
       '"We need to expand from metros to Tier 2 cities but the procurement dynamics are completely different."',
       '"Clinical validation worked in 2 hospitals. Getting peer-reviewed and nationally recognised is the next gate."',
+      '"Doctors loved the demo. Six months after go-live, almost nobody on the ward is using it."',
+      '"The hospital network won\'t sign until we show ABDM integration and a clear patient-data consent process."',
     ],
   },
   walls: {
     eyebrow: 'Where Founders Get Stuck',
-    heading: [{ text: 'The three walls ' }, { text: 'every HealthTech founder hits.', className: 'text-brand' }],
+    heading: [{ text: 'The five walls ' }, { text: 'every HealthTech founder hits.', className: 'text-brand' }],
     items: [
       {
         title: 'The Hospital Procurement Maze',
-        body: 'Selling to hospitals in India is not a sales problem. It is a stakeholder mapping problem. Clinical champions, IT committees, finance approvals, and administrator sign-offs all move at different speeds and have different objections. Founders who treat it as a product demo cycle lose every time.',
+        body: 'Selling to hospitals in India is not a sales problem. It is a stakeholder problem. Department heads and medical superintendents, nursing leadership, IT and biomedical engineering, finance and purchase committees — and, in government hospitals, formal tenders — all move at different speeds. Each has its own objections: patient safety, fit with the existing HIS, cost per bed, vendor risk. Founders who treat it as a demo cycle stay stuck at the pilot stage.',
         steps: [
-          { name: 'Clinical champions', icon: Stethoscope },
-          { name: 'IT committees', icon: Monitor },
-          { name: 'Finance approvals', icon: Wallet },
-          { name: 'Administrator sign-off', icon: BadgeCheck },
+          { name: 'Medical superintendents', icon: Stethoscope },
+          { name: 'IT and biomedical', icon: Monitor },
+          { name: 'Purchase committees', icon: Wallet },
+          { name: 'Formal tenders', icon: ClipboardList },
+        ],
+      },
+      {
+        title: "Clinicians Don't Adopt What Slows Them Down",
+        body: 'In a busy OPD or ward, any tool that adds clicks or duplicates paperwork is dropped within weeks — however good the demo was. Lasting adoption comes from mapping the workflow on the floor, training doctors, nurses and residents, and proving what clinicians care about: time saved, fewer errors and better patient outcomes.',
+        steps: [
+          { name: 'Workflow on the floor', icon: Network },
+          { name: 'Training doctors and nurses', icon: Users },
+          { name: 'Time saved', icon: Zap },
+          { name: 'Better patient outcomes', icon: Activity },
         ],
       },
       {
         title: 'Every Deployment Is Custom',
-        body: 'If your implementation team is spending more time customising than delivering, your product is not ready to scale. The most common HealthTech failure mode is professional services eating margins while the core product stays in permanent beta. Productisation is not optional -- it is the path to profitability.',
+        body: 'If your implementation team spends more time customising than delivering, your product is not ready to scale. The most common HealthTech failure is professional services eating margins while the core product stays in permanent beta. The fix is a configurable core, standard integrations with common HIS, LIS and PACS systems, and interoperability standards such as HL7 FHIR. Productisation is not optional — it is the path to profitability.',
         steps: [
           { name: 'Customising', icon: Wrench },
-          { name: 'Professional services', icon: Users },
           { name: 'Permanent beta', icon: FlaskConical },
+          { name: 'Standard integrations', icon: Plug },
           { name: 'Productisation', icon: Package },
         ],
       },
       {
-        title: 'Clinical Validation vs Commercial Validation',
-        body: 'A study in two hospitals is not clinical validation at scale. Payers, policy makers, and large hospital networks need peer-reviewed evidence, real-world outcome data, and regulatory alignment. Founders who skip this step hit a ceiling at 10 to 15 customers and cannot break through.',
+        title: 'Clinical Evidence vs Commercial Proof',
+        body: 'A study in two hospitals is not clinical evidence at scale. Insurers, policymakers, large hospital networks and medical societies look for peer-reviewed evidence, proper ethics approvals, real-world outcome data and a clear health-economic case — what it saves, per patient or per outcome. Founders who skip this step hit a ceiling at 10 to 15 customers and cannot break through.',
         steps: [
-          { name: 'Two-hospital study', icon: Hospital },
+          { name: 'Study in two hospitals', icon: Hospital },
           { name: 'Peer-reviewed evidence', icon: BookOpen },
           { name: 'Real-world outcome data', icon: Activity },
-          { name: 'Regulatory alignment', icon: ShieldCheck },
+          { name: 'Health-economic case', icon: Calculator },
+        ],
+      },
+      {
+        title: 'Regulation and Patient-Data Trust',
+        body: "Many devices and diagnostic or treatment software products fall under CDSCO's Medical Device Rules. Patient data is governed by the Digital Personal Data Protection Act, 2023. Large buyers increasingly expect ABDM integration, and teleconsultation platforms must follow the Telemedicine Practice Guidelines. Left as late-stage paperwork, these stall deals. Built in early, they become a reason to buy.",
+        steps: [
+          { name: 'Medical Device Rules', icon: Scale },
+          { name: 'Data Protection Act', icon: ShieldCheck },
+          { name: 'ABDM integration', icon: Network },
+          { name: 'Telemedicine guidelines', icon: Monitor },
         ],
       },
     ],
@@ -436,51 +470,72 @@ const HEALTHCARE: SectorPageData = {
   engage: {
     eyebrow: 'How We Engage',
     heading: [{ text: 'What we do ' }, { text: 'in Healthcare.', className: 'text-brand' }],
-    items: ['Clinical product validation and standardisation', 'B2B hospital sales and procurement GTM', 'Tier 2 and Tier 3 market expansion'],
+    items: [
+      {
+        title: 'Clinical product validation and standardisation',
+        body: 'Defining the outcome measures that matter, shaping evidence plans, and turning custom builds into a configurable core product.',
+      },
+      {
+        title: 'Hospital sales and procurement go-to-market',
+        body: 'Stakeholder mapping, pricing models that fit how hospitals buy (per bed, per scan, per consult or subscription), and converting pilots into paid contracts.',
+      },
+      {
+        title: 'Tier 2 and Tier 3 market expansion',
+        body: 'Reaching nursing homes, mid-size hospitals and PM-JAY empanelled providers with the right channel partners, price points and local-language patient journeys.',
+      },
+      {
+        title: 'Clinical workflow and adoption',
+        body: 'On-the-floor workflow mapping, onboarding for doctors and nurses, and tracking real usage after go-live.',
+      },
+      {
+        title: 'Regulatory and data readiness',
+        body: 'Planning for CDSCO, DPDP, ABDM and NABH/NABL requirements alongside specialist regulatory and legal counsel.',
+      },
+    ],
   },
   stack: {
     eyebrow: 'Sector Architecture',
     heading: [{ text: 'The full ' }, { text: 'healthcare capability stack.', className: 'text-brand' }],
-    intro: 'Five layers. Every capability mapped. Select a layer to explore what sits inside it and where the complexity lives.',
+    intro: 'Five layers, from the patient to the regulator. Select a layer to explore what sits inside it and where the complexity lives.',
     layers: [
       {
         tier: 'Patient Layer',
         description: 'Who you serve and how they access care',
         groups: [
-          { label: 'Patient Segments', items: ['Outpatients', 'Inpatients', 'Chronic Disease', 'Preventive Care', 'Mental Health', 'Maternal Health'] },
-          { label: 'Access Points', items: ['Hospital', 'Clinic', 'Telemedicine', 'Home Care', 'Pharmacy', 'Community Health Worker'] },
+          { label: 'Patient Segments', items: ['Outpatients', 'Inpatients', 'Chronic Disease (NCDs)', 'Preventive Care', 'Mental Health', 'Maternal & Child Health'] },
+          { label: 'Access Points', items: ['Hospital', 'Clinic & Nursing Home', 'Telemedicine', 'Home Care', 'Pharmacy', 'Community Health Worker (ASHA)'] },
         ],
       },
       {
         tier: 'Clinical Layer',
-        description: 'How care is delivered and documented',
+        description: 'How care is delivered, documented and decided',
         groups: [
-          { label: 'Clinical Workflows', items: ['Diagnosis & Assessment', 'Treatment Planning', 'Prescription Management', 'Clinical Notes', 'Lab & Imaging Orders'] },
-          { label: 'Data & Records', items: ['Electronic Health Records', 'Patient History', 'ABDM Integration', 'Clinical Decision Support', 'Outcome Tracking'] },
+          { label: 'Care Delivery', items: ['EMR & Clinical Documentation', 'Diagnostics & Lab (LIS)', 'Imaging & PACS', 'Nursing Workflows', 'Referral & Care Coordination'] },
+          { label: 'Clinical Tools', items: ['Clinical Decision Support', 'ePrescribing & Medication Safety', 'Care Pathways & Protocols', 'Remote Patient Monitoring', 'Clinical Quality & Patient Safety'] },
         ],
       },
       {
         tier: 'Operations Layer',
-        description: 'How the facility runs day to day',
+        description: 'How the hospital runs and gets paid',
         groups: [
-          { label: 'Facility Management', items: ['Appointment Scheduling', 'Bed Management', 'OT Scheduling', 'Staff Rostering', 'Asset Tracking'] },
-          { label: 'Revenue Cycle', items: ['Billing & Claims', 'Insurance & TPA', 'Collections', 'Pharmacy Management', 'Inventory & Procurement'] },
+          { label: 'Patient Flow & Revenue', items: ['Registration & Scheduling', 'Bed & Capacity Management', 'Billing & Revenue Cycle', 'Insurance Claims & TPA', 'Patient Experience & Feedback'] },
+          { label: 'Resources & Supply', items: ['Pharmacy & Inventory', 'Supply Chain & Procurement', 'Biomedical Equipment Management', 'Workforce & Rostering', 'Multi-site Hospital Operations'] },
         ],
       },
       {
         tier: 'Intelligence Layer',
-        description: 'How you analyse outcomes and improve care',
+        description: 'How health data becomes better decisions',
         groups: [
-          { label: 'Analytics', items: ['Clinical Outcomes', 'Operational Efficiency', 'Revenue Analytics', 'Population Health', 'Readmission Tracking'] },
-          { label: 'AI & Automation', items: ['Diagnostic AI', 'Predictive Risk', 'NLP for Clinical Notes', 'Workflow Automation', 'Fraud Detection'] },
+          { label: 'Clinical Intelligence', items: ['Imaging AI', 'Pathology AI', 'Predictive Risk Scoring', 'Clinical NLP', 'Real-world Evidence'] },
+          { label: 'System Intelligence', items: ['Clinical & Operational Analytics', 'Operational Forecasting', 'Population Health Analytics', 'Outcomes & Quality Dashboards', 'Public Health Surveillance'] },
         ],
       },
       {
         tier: 'Compliance Layer',
-        description: 'How you stay regulated and trusted',
+        description: 'What you must get right to be trusted',
         groups: [
-          { label: 'Regulatory', items: ['CDSCO Compliance', 'NABH Standards', 'DPDP Act', 'Drug & Cosmetics Act', 'Clinical Trial Regulations'] },
-          { label: 'Quality', items: ['Clinical Audit', 'Incident Management', 'Patient Safety', 'Accreditation Management'] },
+          { label: 'Regulation & Standards', items: ['CDSCO Medical Device & SaMD Rules', 'Telemedicine Practice Guidelines', 'Clinical Trials & Ethics (CTRI)', 'NABH Hospital Accreditation', 'NABL Lab Accreditation'] },
+          { label: 'Data & Quality', items: ['DPDP Act Consent & Data Protection', 'ABDM Integration (ABHA, HFR, HPR)', 'Interoperability (HL7 FHIR, SNOMED CT)', 'Cybersecurity & Audit Trails'] },
         ],
       },
     ],
@@ -489,23 +544,25 @@ const HEALTHCARE: SectorPageData = {
     eyebrow: 'HealthTech Sub-Verticals',
     heading: [{ text: 'Who we work with ' }, { text: 'in Healthcare.', className: 'text-brand' }],
     items: [
-      { name: 'Clinical SaaS', desc: 'EMR, HIS, and workflow software for hospitals and clinics, built for Indian clinical environments.', photo: { src: '/images/photos/healthcare-clinical-saas.webp', position: '50% 35%' } },
-      { name: 'Diagnostics & Imaging', desc: 'Pathology platforms, radiology AI, and diagnostic networks scaling beyond metro markets.', photo: { src: '/images/photos/healthcare-diagnostics.webp', position: '50% 35%' } },
-      { name: 'Telemedicine & Remote Care', desc: 'Digital consultation platforms navigating the path from urban adoption to Tier 2 and rural penetration.', photo: { src: '/images/photos/healthcare-telemedicine.webp', position: '50% 35%' } },
-      { name: 'Mental Health', desc: "Digital mental health platforms addressing India's massive therapist gap with scalable, compliant delivery models.", photo: { src: '/images/photos/healthcare-mental-health.webp', position: '50% 35%' } },
-      { name: 'MedTech & Devices', desc: 'Medical device startups navigating CDSCO regulation, hospital procurement, and clinical evidence requirements.', photo: { src: '/images/photos/healthcare-medtech.webp', position: '50% 35%' } },
-      { name: 'Public Health & Government', desc: 'HealthTech companies building for government health programmes, ABDM integration, and population-scale interventions.', photo: { src: '/images/photos/healthcare-public-health.webp', position: '50% 35%' } },
+      { name: 'Clinical SaaS', desc: 'EMR, HIS, LIS and clinical workflow software for hospitals, nursing homes and clinics — built for high-volume OPDs, part-paper records and ABDM-ready interoperability.', photo: { src: '/images/photos/healthcare-clinical-saas-tech.webp', position: '50% 35%' } },
+      { name: 'Diagnostics & Imaging', desc: 'Pathology platforms, radiology and imaging AI, and diagnostic chains scaling beyond the metros, where NABL quality, turnaround time and specialist shortages shape the opportunity.', photo: { src: '/images/photos/healthcare-diagnostics-tech.webp', position: '50% 35%' } },
+      { name: 'Telemedicine & Remote Care', desc: 'Teleconsultation, remote monitoring and home-care platforms working within the Telemedicine Practice Guidelines, moving from urban adoption to Tier 2 and rural reach.', photo: { src: '/images/photos/healthcare-telemedicine-tech.webp', position: '50% 35%' } },
+      { name: 'Mental Health', desc: 'Digital mental health platforms widening access in a country with far too few psychiatrists and psychologists — with evidence-based care models, crisis escalation pathways and privacy built in.', photo: { src: '/images/photos/healthcare-mental-health-tech.webp', position: '50% 35%' } },
+      { name: 'MedTech & Devices', desc: 'Medical device and software-as-a-medical-device companies navigating CDSCO classification and licensing, hospital procurement, and the clinical evidence buyers ask for.', photo: { src: '/images/photos/healthcare-medtech-tech.webp', position: '50% 35%' } },
+      { name: 'Public Health & Government', desc: 'Companies building for national and state health programmes, ABDM and PM-JAY integration, and population-scale interventions delivered with ASHAs and frontline health workers.', photo: { src: '/images/photos/healthcare-public-health-tech.webp', position: '50% 35%' } },
     ],
   },
   operators: {
     eyebrow: 'The Team Behind This',
     heading: [{ text: 'Operators who have been inside Healthcare, ' }, { text: 'not just advised it.', className: 'text-brand' }],
+    // Shilpa's revised copy names Dr Rachit Negi alone, in her wording.
+    own: true,
     people: [
       {
         name: 'Dr Rachit Negi',
         role: 'Global Health & Government Partnerships',
-        bg: 'ex-Operation Smile, ex-World Bank, ex-PATH',
-        depth: 'Deep expertise in global health systems, government programme design, and scaling clinical interventions across public and private sectors.',
+        bg: 'Ex-Operation Smile, ex-World Bank, ex-PATH',
+        depth: 'Expertise in global health systems, government programme design, and scaling clinical interventions across the public and private sectors.',
         slug: 'dr-rachit-negi',
         image: '/team/dr-rachit-negi-v3.webp',
       },
@@ -514,7 +571,8 @@ const HEALTHCARE: SectorPageData = {
   close: {
     eyebrow: 'Work With Us',
     heading: [{ text: 'Building in ' }, { text: 'Healthcare?', className: 'text-brand' }],
-    body: 'Whether you are navigating hospital procurement for the first time, trying to crack clinical validation, or scaling past the pilot stage -- start here.',
+    body: 'Whether you are mapping your first hospital procurement cycle, getting clinicians to use your product every day, building clinical evidence, preparing for CDSCO, DPDP or ABDM requirements, or scaling beyond the pilot stage — this is where to start.',
+    note: 'Maxinor provides strategy and go-to-market advisory. Regulatory and legal matters are handled with qualified specialists.',
   },
 };
 

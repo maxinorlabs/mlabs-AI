@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 import { CompassRing } from '@/components/Compass';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import { ContactForm } from '@/components/contact/ContactForm';
@@ -51,10 +50,6 @@ export function HomeContact({ engagement }: { engagement: EngagementId | null })
                   <span className="block text-[11px] font-medium uppercase tracking-[0.22em] text-navy/60">{item.label}</span>
                   <span className="text-sm font-medium">{item.value}</span>
                 </span>
-                <ArrowUpRight
-                  aria-hidden="true"
-                  className="h-4 w-4 text-navy/40 transition duration-300 group-hover/row:-translate-y-0.5 group-hover/row:translate-x-0.5 group-hover/row:text-brand"
-                />
               </Link>
             ))}
           </div>

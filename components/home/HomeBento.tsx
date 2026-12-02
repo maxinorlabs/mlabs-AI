@@ -1011,7 +1011,7 @@ const joinNames = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1)
 function Leads({ leads }: { leads: Lead[] }) {
   const faces = leads.filter((lead) => lead.image);
   return (
-    <p className="mt-3 flex items-center gap-2 border-t border-navy/[0.06] pt-2.5 text-xs font-medium text-navy/70">
+    <p className="flex items-center gap-2 border-t border-navy/[0.06] pt-2.5 text-xs font-medium text-navy/70">
       {faces.length > 0 && (
         <span className="flex -space-x-1.5">
           {faces.map((lead) => (
@@ -1237,21 +1237,18 @@ export function Tile({
 
   const body = (
     <>
-      <div ref={well} aria-hidden="true" onPointerMove={follow} onPointerLeave={() => leave()} style={PANEL_DOTS} className={cn('relative overflow-hidden rounded-xl bg-[#EFF1F3]', panelClass ?? (tall ? 'h-56 shrink-0' : cn('flex-1', TALL_TILES.includes(href) ? 'min-h-56' : 'min-h-36')))}>
+      <div ref={well} aria-hidden="true" onPointerMove={follow} onPointerLeave={() => leave()} style={PANEL_DOTS} className={cn('relative overflow-hidden rounded-xl bg-[#EFF1F3]', panelClass ?? (tall ? 'h-56 shrink-0' : SHOW_PRODUCT_PANELS ? cn('flex-1', TALL_TILES.includes(href) ? 'min-h-56' : 'min-h-36') : 'h-36 shrink-0'))}>
         {Drawing && <Drawing {...scrub} />}
         {relay?.on && <HoldBar turn={relay.turn} holdMs={relay.holdMs} track="bg-navy/10" className="inset-x-0 bottom-0" />}
       </div>
-      <div className={cn('flex items-start justify-between gap-3 px-3 pb-2.5 pt-3.5', (tall || panelClass) && 'flex-1')}>
-        <div className="min-w-0 flex-1">
-          <h3 className="font-display text-[17px] font-medium leading-tight tracking-tight">{item.name}</h3>
-          <p className="mt-1 text-pretty text-sm leading-snug text-grey/80">{item.tagline}</p>
-          {item.leads && item.leads.length > 0 && <Leads leads={item.leads} />}
-        </div>
-        {item.href && (
-          <ArrowUpRight
-            aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0 text-navy/30 transition-[color,translate] duration-300 ease-out group-hover/tile:-translate-y-0.5 group-hover/tile:translate-x-0.5 group-hover/tile:text-brand"
-          />
+      {/* No arrow since 30 Nov 2026: the client asked for the arrows off the tiles. */}
+      <div className="flex min-w-0 flex-1 flex-col px-3 pb-2.5 pt-3.5">
+        <h3 className="font-display text-[17px] font-medium leading-tight tracking-tight">{item.name}</h3>
+        <p className="mt-1 text-pretty text-sm leading-snug text-grey/80">{item.tagline}</p>
+        {item.leads && item.leads.length > 0 && (
+          <div className="mt-auto pt-3">
+            <Leads leads={item.leads} />
+          </div>
         )}
       </div>
     </>
@@ -1285,7 +1282,8 @@ export function Tile({
 // stays in this file, so setting this to true brings it back.
 const SHOW_COVERAGE_GRID: boolean = false;
 
-// The T-shaped advantage, from the Website Content Refresh draft (17 Nov 2026).
+// From the Website Content Refresh draft (17 Nov 2026). Its "T-shaped advantage" eyebrow came off on 30 Nov 2026,
+// when the client dropped the T-shape label from Home.
 const HEADING = [{ text: 'Broad operating range. ' }, { text: 'Deep sector expertise.', className: 'text-brand' }];
 const INTRO = 'Every venture gets a bench of functional operators across eight domains, plus a sector lead who has built inside your industry.';
 
@@ -1338,7 +1336,7 @@ export function HomeBento() {
             </Reveal>
           </div>
         ) : (
-          <SectionHeader eyebrow="The T-shaped advantage" parts={HEADING}>
+          <SectionHeader parts={HEADING}>
             <p className="text-pretty text-base font-light leading-relaxed text-grey">{INTRO}</p>
           </SectionHeader>
         )}
@@ -1360,11 +1358,11 @@ export type GroupDetail = { description: string; rest?: string; href: string; ct
 function GroupHead({ label, detail, labelOnly }: { label: React.ReactNode; detail?: GroupDetail; labelOnly?: boolean }) {
   const [open, setOpen] = useState(false);
   const id = useId();
-  if (!detail || labelOnly) return <div className="mb-3">{label}</div>;
+  if (!detail || labelOnly) return <div className="mb-3 lg:mb-0">{label}</div>;
   const rest = detail.rest;
   return (
     <div
-      className="relative mb-4"
+      className="relative mb-4 lg:mb-0"
       onPointerEnter={(event) => rest && event.pointerType === 'mouse' && setOpen(true)}
       onPointerLeave={(event) => rest && event.pointerType === 'mouse' && setOpen(false)}
       onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
@@ -1416,6 +1414,11 @@ const readFine = () => window.matchMedia(FINE_POINTER).matches;
 // Reading order for the relay: down each column, then on to the next.
 const RELAY_ORDER = GROUPS.flatMap((g) => ITEMS.filter((it) => it.group === g.id).map((it) => it.name));
 
+// On large screens the three columns share one set of rows (a subgrid): the label, a row per tile, then the closing
+// link. So tiles side by side are always the same size, and the three closing links share the last row, level with
+// each other (30 Nov 2026), even when a column has fewer tiles.
+const COLUMN_ROWS = Math.max(...GROUPS.map((g) => ITEMS.filter((it) => it.group === g.id).length)) + 2;
+
 // `labelOnly` keeps just the small label above each column (Home, picked 30 Nov 2026), while `detail` still points the
 // labels and the closing links at the venture pages.
 export function CapabilityColumns({ detail, labelOnly }: { detail?: Record<string, GroupDetail>; labelOnly?: boolean }) {
@@ -1442,7 +1445,13 @@ export function CapabilityColumns({ detail, labelOnly }: { detail?: Record<strin
       {GROUPS.map((g, i) => {
         const more = detail?.[g.id];
         return (
-          <Reveal key={g.id} delay={i * STAGGER} className="group/col flex scroll-mt-24 flex-col" id={more ? g.id : undefined}>
+          <Reveal
+            key={g.id}
+            delay={i * STAGGER}
+            className="group/col flex scroll-mt-24 flex-col lg:row-[span_var(--rows)/span_var(--rows)] lg:grid lg:grid-rows-subgrid"
+            style={{ '--rows': COLUMN_ROWS } as React.CSSProperties}
+            id={more ? g.id : undefined}
+          >
             <GroupHead
               detail={more}
               labelOnly={labelOnly}
@@ -1456,7 +1465,7 @@ export function CapabilityColumns({ detail, labelOnly }: { detail?: Record<strin
                 </Link>
               }
             />
-            <div className="grid flex-1 gap-4 sm:grid-cols-2 lg:flex lg:flex-col lg:gap-5">
+            <div className="grid gap-4 sm:grid-cols-2 lg:contents">
               {ITEMS.filter((it) => it.group === g.id).map((it, j) => (
                 <Tile key={it.name} item={it} still={!!reduceMotion} column={i} autoplay={!relayRuns && i === 0 && j === 0} relay={relayFor(it.name)} />
               ))}
@@ -1464,10 +1473,9 @@ export function CapabilityColumns({ detail, labelOnly }: { detail?: Record<strin
             {more && (
               <Link
                 href={more.href}
-                className="press group/more relative before:absolute before:-inset-x-2 before:-inset-y-3 mt-4 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-navy underline decoration-navy/20 underline-offset-4 transition duration-300 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                className="press relative before:absolute before:-inset-x-2 before:-inset-y-3 mt-4 inline-flex lg:row-[-2/-1] items-center gap-1.5 self-start text-sm font-semibold text-navy underline decoration-navy/20 underline-offset-4 transition duration-300 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
                 {more.cta}
-                <ArrowUpRight aria-hidden="true" className="size-4 transition-transform duration-300 group-hover/more:-translate-y-0.5 group-hover/more:translate-x-0.5" />
               </Link>
             )}
           </Reveal>

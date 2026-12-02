@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { animate, motion, useInView, useReducedMotion, useTransform } from 'motion/react';
-import { ArrowUpRight } from 'lucide-react';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import { NavyBackdrop } from '@/components/motion/NavyBackdrop';
 import { useScrub } from '@/components/motion/useScrub';
@@ -218,7 +217,7 @@ export function OperatorProof() {
                 <div>
                   <p className="font-display text-lg font-medium">{item.who}</p>
                   <p className="mt-1 text-xs leading-relaxed text-warm-white/75">{item.role}</p>
-                  <Link href={item.slug ? `/team#${item.slug}` : '/team'} className="mt-2 inline-flex min-h-11 items-center gap-2 text-xs font-medium underline decoration-white/40 underline-offset-4 transition-colors duration-300 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-brand">{item.slug ? 'Read the biography' : 'Meet the operators'}<ArrowUpRight aria-hidden="true" className="size-3.5" /></Link>
+                  <Link href={item.slug ? `/team#${item.slug}` : '/team'} className="mt-2 inline-flex min-h-11 items-center gap-2 text-xs font-medium underline decoration-white/40 underline-offset-4 transition-colors duration-300 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-brand">{item.slug ? 'Read the biography' : 'Meet the operators'}</Link>
                 </div>
               </div>
               <div>

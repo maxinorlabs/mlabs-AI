@@ -1,22 +1,23 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { BookStage, Tile, type Scrub } from '@/components/home/HomeBento';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import { SectionRail, type RailStop } from '@/components/home/SectionRail';
-import { ClosingEnquiry, InkGrid, LayerStack, META, Operators, PageHero, QuoteGrid, type Person } from '@/components/inner/InnerSections';
+import { ClosingEnquiry, LayerStack, META, Operators, PageHero, type Person } from '@/components/inner/InnerSections';
 import { CountUp } from '@/components/motion/CountUp';
 import { HoldBar } from '@/components/motion/HoldBar';
 import { NavyBackdrop } from '@/components/motion/NavyBackdrop';
 import { Reveal } from '@/components/motion/Reveal';
 import { useTurning } from '@/components/motion/useTurning';
-import { EASE_OUT, SETTLE, STAGGER } from '@/lib/motion';
+import { SETTLE, STAGGER } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { benchMember } from '@/lib/partners';
 import { leadNames, sectors } from '@/lib/sectors';
+import { SecondSection } from './SecondSection';
 import { SECTOR_PAGES, type SectorPageData } from './sectorPages';
 
 // One sector page, built from the approved Home sections: the opening, the navy proof grid, the bento of flip books,
@@ -115,6 +116,7 @@ function SectorHero({ page }: { page: SectorPageData }) {
       eyebrow={hero.eyebrow}
       headline={hero.headline}
       body={hero.body}
+      note={hero.note}
       primary={{ label: hero.cta ?? 'Talk to the team', href: '/contact' }}
       secondary={{ label: 'All Sectors', href: '/sectors' }}
       visual={<SectorPhoto page={page} />}
@@ -122,18 +124,13 @@ function SectorHero({ page }: { page: SectorPageData }) {
   );
 }
 
-/* ------------------------------------------------------------------ what founders say */
-
-// The copy wraps each quote in straight quotes, which the display face draws as two closing marks.
-
-function Quotes({ page }: { page: FullSector }) {
-  return <QuoteGrid {...page.quotes} />;
-}
-
 /* ------------------------------------------------------------------ the walls, and how we engage */
 
 // How many columns the last engagement cell spans, by how many items the short last row holds.
 const LAST_SPAN: Record<number, string> = { 1: 'sm:col-span-3', 2: 'sm:col-span-2' };
+
+// Five walls sit three over two, the last two wider, so no empty cell shows.
+const wallSpan = (i: number, count: number) => (count === 5 ? (i < 3 ? 'lg:col-span-2' : 'lg:col-span-3') : 'lg:col-span-2');
 
 // The walls as the Home tiles, each holding a flip book of the four hurdles named in its own text. Closed by how we
 // engage, so the section reads as the problem and then the answer.
@@ -146,9 +143,9 @@ function Walls({ page }: { page: FullSector }) {
     <section aria-label={walls.eyebrow} className="bg-warm-white px-6 py-16 text-navy md:px-12 md:py-20">
       <div className="mx-auto w-full max-w-6xl">
         <SectionHeader eyebrow={walls.eyebrow} parts={walls.heading} />
-        <div className="grid gap-4 lg:grid-cols-3 lg:gap-5">
+        <div className="grid gap-4 lg:grid-cols-6 lg:gap-5">
           {walls.items.map((wall, i) => (
-            <Reveal key={wall.title} delay={i * STAGGER} className="flex">
+            <Reveal key={wall.title} delay={(i % 3) * STAGGER} className={cn('flex', wallSpan(i, walls.items.length))}>
               <Tile item={{ name: wall.title, tagline: wall.body }} still={!!reduceMotion} column={i} drawing={books[i]} tall autoplay={i === 0} />
             </Reveal>
           ))}
@@ -169,14 +166,21 @@ function Walls({ page }: { page: FullSector }) {
           <ul className="grid gap-px overflow-hidden rounded-2xl border border-navy/[0.08] bg-navy/10 sm:grid-cols-3">
             {engage.items.map((item, i) => (
               <li
-                key={item}
+                key={typeof item === 'string' ? item : item.title}
                 className={cn(
                   'flex items-start gap-3 bg-white px-5 py-4 text-sm font-medium leading-snug text-navy',
                   i === engage.items.length - 1 && LAST_SPAN[engage.items.length % 3],
                 )}
               >
                 <span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 rotate-45 bg-brand" />
-                {item}
+                {typeof item === 'string' ? (
+                  item
+                ) : (
+                  <span>
+                    {item.title}
+                    <span className="mt-1.5 block text-pretty font-light text-grey">{item.body}</span>
+                  </span>
+                )}
               </li>
             ))}
           </ul>
@@ -212,7 +216,7 @@ function VerticalCard({ item }: { item: Vertical }) {
       <div aria-hidden="true" className="absolute inset-0 bg-navy/20 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100" />
       <div className="absolute inset-x-0 bottom-0 p-5 transition-transform duration-300 ease-out group-hover:-translate-y-1 md:p-6">
         <h3 className="font-display text-2xl font-medium text-warm-white md:text-3xl">{item.name}</h3>
-        <p className="mt-2 line-clamp-4 text-pretty text-sm font-light leading-snug text-warm-white/80">{item.desc}</p>
+        <p className="mt-2 line-clamp-5 text-pretty text-sm font-light leading-snug text-warm-white/80">{item.desc}</p>
       </div>
     </article>
   );
@@ -286,81 +290,6 @@ function leadPeople(id: string): Person[] {
     if (!member) return [];
     return [{ name: member.name, role: member.focus, bg: member.eir ? 'Entrepreneur in residence' : 'Partner', depth: lead.note ?? '', slug: member.slug, image: member.image }];
   });
-}
-
-// What we fix, on navy: the fixes as a numbered list beside the sector's photo, with the fix being read written large
-// over the photo. Like the Home hero it turns through them by itself, a fill under the item showing how long each
-// holds, and the photo drifts to a new framing on each turn; pointing pauses it, and pointing at a fix shows it.
-const FIX_HOLD_MS = 3500;
-// A slightly different framing of the photo for each fix, so every turn moves the picture as well as the words.
-const FRAMES = [
-  { scale: 1.04, x: '0%', y: '0%' },
-  { scale: 1.1, x: '-3%', y: '-2%' },
-  { scale: 1.08, x: '3%', y: '-1%' },
-  { scale: 1.12, x: '-2%', y: '2%' },
-  { scale: 1.06, x: '2%', y: '1%' },
-];
-
-function Fixes({ id, name, photo }: { id: string; name: string; photo: { src: string; position?: string } }) {
-  const sector = sectors.find((s) => s.id === id)!;
-  const fixes = sector.capabilities;
-  const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
-  const { index: active, turn, pick, holdProps, turning, holdMs } = useTurning({ count: fixes.length, holdMs: FIX_HOLD_MS, ref });
-  const frame = FRAMES[active % FRAMES.length];
-
-  return (
-    <InkGrid eyebrow={sector.sector} heading={[{ text: 'What we fix ' }, { text: `in ${name}.`, className: 'text-brand' }]}>
-      <Reveal>
-        <div ref={ref} {...holdProps} className="grid gap-4 lg:grid-cols-[1fr_1.15fr] lg:gap-5">
-          {/* The fixes */}
-          <ol className="order-2 border-t border-white/15 lg:order-1">
-            {fixes.map((fix, i) => (
-              <li key={fix} className="border-b border-white/15">
-                <button
-                  type="button"
-                  aria-pressed={active === i}
-                  onPointerEnter={(event) => event.pointerType === 'mouse' && pick(i)}
-                  onFocus={() => pick(i)}
-                  onClick={() => pick(i)}
-                  className="press group relative flex w-full items-start gap-4 py-4 pl-4 text-left transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                >
-                  {active === i && <motion.span aria-hidden="true" layoutId={`fix-marker-${id}`} transition={SETTLE} className="absolute inset-y-0 left-0 z-10 w-0.5 bg-brand" />}
-                  {active === i && turning && <HoldBar turn={turn} holdMs={holdMs} track="bg-white/10" className="-bottom-px left-4 right-0" />}
-                  <span className={cn(META, 'mt-1 shrink-0 tabular-nums', active === i ? 'text-brand' : 'text-warm-white/40')}>{String(i + 1).padStart(2, '0')}</span>
-                  <span className={cn('text-pretty font-display text-[17px] font-medium leading-snug tracking-tight transition-colors duration-300', active === i ? 'text-warm-white' : 'text-warm-white/55 group-hover:text-warm-white/85')}>
-                    {fix}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-
-          {/* The photo, with the fix being read over it. Every fix shares one cell, so a turn is a crossfade. */}
-          <div aria-hidden="true" className="relative order-1 h-64 overflow-hidden rounded-3xl sm:h-80 lg:order-2 lg:h-auto lg:min-h-[26rem]">
-            <motion.div
-              className="absolute inset-0"
-              animate={reduceMotion ? undefined : { scale: frame.scale, x: frame.x, y: frame.y }}
-              transition={{ duration: 3.5, ease: EASE_OUT }}
-            >
-              <Image src={photo.src} alt="" fill sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" style={{ objectPosition: photo.position }} />
-            </motion.div>
-            <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/30 to-navy/0" />
-            <div className="absolute inset-x-0 bottom-0 grid p-6 sm:p-8">
-              {fixes.map((fix, i) => (
-                <div key={fix} className={cn('col-start-1 row-start-1 self-end transition-[opacity,visibility,translate] duration-300 ease-out', active === i ? 'opacity-100' : 'invisible translate-y-2 opacity-0')}>
-                  <p className={cn(META, 'mb-3 tabular-nums text-warm-white/70')}>
-                    {String(i + 1).padStart(2, '0')} / {String(fixes.length).padStart(2, '0')}
-                  </p>
-                  <p className="text-balance font-display text-2xl font-medium leading-tight tracking-tight text-warm-white md:text-3xl">{fix}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </Reveal>
-    </InkGrid>
-  );
 }
 
 // How long each figure holds in the Proof grid.
@@ -464,9 +393,10 @@ function Proof({ id, name }: { id: string; name: string }) {
 
 /* ------------------------------------------------------------------ the page */
 
-// `second` replaces the section after the opening (the founder quotes, or what we fix); the lab uses it to compare designs.
-export function SectorPage({ id, second }: { id: string; second?: ReactNode }) {
+export function SectorPage({ id }: { id: string }) {
   const page = SECTOR_PAGES[id];
+  // The section after the opening: the founder quotes, or what we fix, in the design the page names.
+  const second = <SecondSection page={page} design={page.second} />;
   const close = <ClosingEnquiry {...page.close} interest={page.name} />;
 
   const leads = leadPeople(page.id);
@@ -489,7 +419,7 @@ export function SectorPage({ id, second }: { id: string; second?: ReactNode }) {
           <SectorHero page={page} />
         </div>
         <div id="what-we-fix" className="scroll-mt-16">
-          {second ?? <Fixes id={page.id} name={page.name} photo={page.hero.photo} />}
+          {second}
         </div>
         {hasProof && (
           <div id="proof" className="scroll-mt-16">
@@ -527,7 +457,7 @@ export function SectorPage({ id, second }: { id: string; second?: ReactNode }) {
         <SectorHero page={page} />
       </div>
       <div id="founder-quotes" className="scroll-mt-16">
-        {second ?? <Quotes page={page} />}
+        {second}
       </div>
       <div id="walls" className="scroll-mt-16">
         <Walls page={page} />
@@ -539,7 +469,7 @@ export function SectorPage({ id, second }: { id: string; second?: ReactNode }) {
         <Verticals page={page} />
       </div>
       <div id="team" className="scroll-mt-16">
-        <Operators {...page.operators} people={leads.length ? leads : page.operators.people} spotlight />
+        <Operators {...page.operators} people={leads.length && !page.operators.own ? leads : page.operators.people} spotlight />
       </div>
       {close}
     </div>

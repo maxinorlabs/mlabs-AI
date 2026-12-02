@@ -17,7 +17,7 @@ import { scrollToElement } from '@/lib/smooth-scroll';
 const RAIL: RailStop[] = [
   { id: 'top', label: 'Home' },
   { id: 'track-record', label: 'Track record', dark: true },
-  { id: 't-shape', label: 'The T-shape' },
+  { id: 't-shape', label: 'Capabilities' },
   { id: 'sectors', label: 'Sectors', dark: true },
   { id: 'entry-points', label: 'Entry points' },
   { id: 'insights', label: 'Insights', dark: true },

@@ -5,7 +5,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   AnimatePresence,
-  animate,
   motion,
   useAnimationFrame,
   useInView,
@@ -16,14 +15,13 @@ import {
   useTransform,
   useVelocity,
   wrap,
-  type AnimationPlaybackControls,
 } from 'motion/react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, Plus, X } from 'lucide-react';
+import { Pause, Play, Plus, X } from 'lucide-react';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import type { TextPart } from '@/components/motion/RevealText';
 import { NavyBackdrop } from '@/components/motion/NavyBackdrop';
 import { SECTOR_PHOTOS, sectors, type Sector } from '@/lib/sectors';
-import { DURATION, EASE_OUT, GLIDE, SPRING, STAGGER } from '@/lib/motion';
+import { DURATION, EASE_OUT, SPRING, STAGGER } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 // The open story: the card's photo grows into a panel with the sector's hook, what we fix, the proof and who leads it.
@@ -105,7 +103,6 @@ function SectorPanel({ sector, onClose }: { sector: Sector; onClose: () => void 
               className="press group inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-navy transition duration-300 hover:bg-brand/90"
             >
               {sector.standaloneUrl ? `Explore ${sector.name}` : "Start the conversation"}
-              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
           </div>
         </motion.div>
@@ -190,8 +187,8 @@ export function SectorStories({
   const x = useTransform(baseX, (v) => (copyWidth.current ? wrap(-copyWidth.current, 0, v) : 0));
   const held = focused !== null || open !== null || paused;
 
-  // The visitor moving the reel themselves: the arrows glide it one card, and dragging or swiping moves it directly.
-  // Either way the drift rests for a moment afterwards, so the card they moved to can be read.
+  // The visitor moving the reel themselves, by dragging or swiping. The drift rests for a moment afterwards, so the card
+  // they moved to can be read. (The side arrows came out on 30 Nov 2026: the client keeps the flow without them.)
   // `rest` asks the animation loop to start the pause on its next frame; `until` is that frame's clock plus the pause.
   const manual = useRef({ rest: false, until: 0 });
   const restAfterManual = () => {
@@ -200,27 +197,12 @@ export function SectorStories({
   const dragging = useRef(false);
   // Set by a drag, so letting go over a card doesn't also open its story. Cleared when the next press starts.
   const dragged = useRef(false);
-  const gliding = useRef<AnimationPlaybackControls | null>(null);
-  const step = (dir: 1 | -1) => {
-    const first = copyRef.current?.firstElementChild as HTMLElement | null;
-    const gap = copyRef.current ? parseFloat(getComputedStyle(copyRef.current).columnGap) || 0 : 0;
-    const distance = (first?.offsetWidth ?? 320) + gap;
-    gliding.current?.stop();
-    gliding.current = animate(baseX, baseX.get() - dir * distance, {
-      ...GLIDE,
-      onComplete: () => {
-        gliding.current = null;
-        restAfterManual();
-      },
-    });
-  };
-
   useAnimationFrame((time, delta) => {
     if (manual.current.rest) {
       manual.current = { rest: false, until: time + MANUAL_REST_MS };
     }
     if (!inView || reduceMotion || held || !copyWidth.current) return;
-    if (dragging.current || gliding.current || time < manual.current.until) return;
+    if (dragging.current || time < manual.current.until) return;
     const factor = velocityFactor.get();
     if (factor < 0) direction.current = -1;
     else if (factor > 0) direction.current = 1;
@@ -328,8 +310,6 @@ export function SectorStories({
             onPanStart={() => {
               dragging.current = true;
               dragged.current = true;
-              gliding.current?.stop();
-              gliding.current = null;
             }}
             onPan={(_, info) => !reduceMotion && baseX.set(baseX.get() + info.delta.x)}
             onPanEnd={() => {
@@ -347,18 +327,6 @@ export function SectorStories({
 
         {/* Moving content must be pausable (WCAG 2.2.2). Hidden by CSS for reduced motion, where nothing moves. */}
         <div className="mx-auto mt-6 flex w-full max-w-6xl items-center justify-end gap-2 px-6 motion-reduce:hidden md:px-12">
-          {([-1, 1] as const).map((dir) => (
-            <button
-              key={dir}
-              type="button"
-              onClick={() => step(dir)}
-              aria-label={dir < 0 ? 'Previous sector' : 'Next sector'}
-              className="press flex size-10 items-center justify-center rounded-full border border-white/20 text-warm-white/80 transition duration-300 hover:border-brand hover:bg-brand hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            >
-              {dir < 0 ? <ChevronLeft aria-hidden="true" className="size-4" /> : <ChevronRight aria-hidden="true" className="size-4" />}
-            </button>
-          ))}
-          <span aria-hidden="true" className="mx-1 h-5 w-px bg-white/15" />
           <button
             type="button"
             onClick={() => setPaused((p) => !p)}

@@ -14,7 +14,7 @@ export function SectionHeader({
   className,
   children,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   parts: TextPart[];
   className?: string;
   children?: ReactNode;
@@ -22,7 +22,7 @@ export function SectionHeader({
   return (
     <div className={cn('mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-10', className)}>
       <div className="min-w-0 max-w-3xl">
-        <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.22em] text-brand">{eyebrow}</p>
+        {eyebrow && <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.22em] text-brand">{eyebrow}</p>}
         <RevealText className="text-balance font-display text-3xl font-medium leading-[1.05] tracking-tight md:text-5xl" parts={parts} />
       </div>
       {children && <div className="shrink-0 md:max-w-sm">{children}</div>}

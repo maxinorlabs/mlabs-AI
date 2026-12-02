@@ -25,6 +25,52 @@ Pexels licence (https://www.pexels.com/license/): free commercial use, no attrib
 | public/images/photos/d2c-founder.webp | Ivan S | https://www.pexels.com/photo/man-talking-on-cellphone-while-using-laptop-7620718/ |
 | public/images/photos/bfsi-trading.webp | Tima Miroshnichenko | https://www.pexels.com/photo/man-in-white-dress-shirt-sitting-in-front-of-computer-monitor-7567593/ |
 
+### Discovery card photo 2026-12-01 (on Home)
+
+The plan cards became full photos under a wash of each card's colour. The white wash turned the dark brick-wall photo grey, so the Discovery card has a light photo instead. Generated with the Codex CLI image tool at 1536×1024, converted to WebP q88, chosen by Sumit from four candidates. It shows no people, no legible text and no logos. `entry-free-discovery.webp` stays in use on other pages.
+
+| File | Source | Credit |
+|---|---|---|
+| public/images/photos/entry-discovery-light.webp | AI-generated, Codex CLI image tool | Bright meeting room with a wall of pastel sticky notes, window, plant and empty chairs |
+
+### Tech-style sector photos 2026-12-02 (Healthcare and Retail & Fashion, awaiting Shilpa)
+
+Shilpa asked for the "tech overlay" look (sector objects under glowing blue interface graphics) and shared reference images. Generated with the Codex CLI image tool at 1536×1024, converted to WebP q82, chosen from four candidates. Framed at 62% so the small flag in the background stays out of the crop. A doctor cropped below the eyes, hands only for the others; no legible text or logos. It depicts no real person. The other candidates, and five for Retail & Fashion, are in the local image folder under "7 Tech-style options (2 Dec 2026)". `healthcare.webp` (Pexels, recognisable faces) is no longer used.
+
+| File | Source | Credit |
+|---|---|---|
+| public/images/photos/healthcare-tech.webp | AI-generated, Codex CLI image tool | Doctor in scrubs pointing at a tablet showing a glowing anatomy and scan dashboard, colleagues' hands with pens |
+| public/images/photos/retail-fashion-tech.webp | AI-generated, Codex CLI image tool | Hand swiping a tall touchscreen kiosk of ethnic-wear product cards in a boutique (Retail & Fashion photo, replaces the d2c-fashion stand-in; chosen from five) |
+| public/images/photos/healthcare-clinical-saas-tech.webp | AI-generated, Codex CLI image tool | Hands holding a tablet with a patient dashboard beside a ward bed, glowing record panels above |
+| public/images/photos/healthcare-diagnostics-tech.webp | AI-generated, Codex CLI image tool | Gloved hand placing a sample tube in an analyser rack, holographic brain scan and cell above |
+| public/images/photos/healthcare-telemedicine-tech.webp | AI-generated, Codex CLI image tool | Elderly man's hands, from behind, holding a phone on a video consult in a rural home |
+| public/images/photos/healthcare-mental-health-tech.webp | AI-generated, Codex CLI image tool | Hands round a cup of chai beside a phone with a breathing circle, glowing heart and brain above |
+| public/images/photos/healthcare-medtech-tech.webp | AI-generated, Codex CLI image tool | Patient's hand on a hospital bed with a pulse oximeter and wearable ECG patch, glowing heart rhythm above |
+| public/images/photos/healthcare-public-health-tech.webp | AI-generated, Codex CLI image tool | Community health worker from behind with a tablet walking into a village under a glowing network of health icons |
+
+The six Healthcare sub-vertical cards (2 Dec 2026) are 1024×1536, WebP q88, each picked from two candidates in a contact sheet cropped as the card crops. The older healthcare-*.webp card photos stay on disk; healthcare-public-health.webp is still the Public Sector stand-in.
+
+The other 13 sectors' photos and the BFSI and D2C sub-vertical cards followed the same day, in the same style: two candidates each (sector photos 1536×1024 at WebP q85, cards 1024×1536 at q88), picked by Sumit's request from contact sheets cropped as the page crops. LegalTech option 2 was skipped because it shows the State Emblem of India; Public Sector uses the candidate where everyone is seen from behind. All candidates are on Drive as "… - Tech style option 1/2". Every file below is AI-generated with the Codex CLI image tool, shows no recognisable person, legible text or logo, and must not be presented as a real client, staff member or event.
+
+| File | Shows |
+|---|---|
+| d2c-tech.webp | Hands packing kraft pouches and jars into a parcel, order icons above |
+| bfsi-tech.webp | A phone scanning a QR code at a shop counter beside a card terminal |
+| media-tech.webp | A broadcast camera facing a lit anchor desk |
+| education-tech.webp | A student's hands writing beside a laptop online class (replaces the Pexels photo with recognisable faces) |
+| fmcg-tech.webp | A hand taking a snack pack from a supermarket shelf |
+| b2b-commerce-tech.webp | A wholesaler's hands holding a catalogue tablet among cartons |
+| consumer-internet-tech.webp | A phone of app tiles on a city street, a delivery rider from behind, the Charminar beyond |
+| enterprise-saas-tech.webp | Hands on a laptop dashboard in a glass meeting room, architecture blocks above |
+| tech-enabled-services-tech.webp | A contact-centre floor, an agent from behind in a headset |
+| public-sector-tech.webp | Villagers from behind queuing at a help desk under a tent |
+| logistics-tech.webp | Warehouse racks, a forklift and a truck at the loading bay |
+| travel-hospitality-tech.webp | A hotel reception desk with a bell, key card and suitcase |
+| legaltech-tech.webp | A gavel, legal files and a laptop |
+| bfsi-lending-tech.webp, bfsi-payments-tech.webp, bfsi-insurtech-tech.webp, bfsi-wealthtech-tech.webp, bfsi-embedded-finance-tech.webp, bfsi-core-banking-tech.webp | BFSI cards: loan form and calculator; QR payment at a fruit cart; a shield over a phone; a candlestick chart on a phone; a phone checkout; a data-centre aisle |
+| d2c-food-tech.webp, d2c-beauty-tech.webp, d2c-fashion-tech.webp, d2c-home-tech.webp, d2c-supplements-tech.webp, d2c-pet-care-tech.webp | D2C cards: a granola jar and snacks; a serum dropper; folded kurtas and an outfit grid; ceramics and a cushion; a supplement bottle; a dog from behind by its bowl |
+
+
 ### Entry point photos 2026-11-06, no recognisable people (on Home, awaiting sign-off)
 
 Chosen because both stock sites leave consent from recognisable people to the user, and these show only hands and a robot. All three were retouched, so they differ from the originals: handwriting cleared from the notes, maker's lettering removed from the arm, and a brand name blurred on a highlighter.

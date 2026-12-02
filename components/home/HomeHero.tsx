@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import {
   motion,
   useInView,
@@ -147,7 +146,7 @@ function Contour({ d, k, px, py }: { d: string; k: number; px: MotionValue<numbe
   );
 }
 
-// One cell of the route selector. A navy fill rises from the bottom on hover; the arrow lifts out.
+// One cell of the route selector. A navy fill rises from the bottom on hover. (No arrows on Home since 30 Nov 2026.)
 function RouteCell({
   route,
   index,
@@ -180,14 +179,7 @@ function RouteCell({
           index === 0 ? 'bg-brand' : 'bg-navy'
         }`}
       />
-      <span className="relative flex items-center justify-end gap-4 sm:w-full">
-        <ArrowUpRight
-          aria-hidden="true"
-          className="hidden size-4 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 sm:block"
-        />
-      </span>
       <span className={`relative whitespace-nowrap text-base font-semibold tracking-tight transition-colors duration-300 md:text-[17px] ${current ? 'text-brand group-hover:text-warm-white' : ''}`}>{route.label}</span>
-      <ArrowUpRight aria-hidden="true" className="relative ml-auto h-4 w-4 sm:hidden" />
       {/* While the headline is on this route, a bar fills along the cell's foot for as long as it holds */}
       {current && (
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-brand/15">
@@ -390,7 +382,6 @@ export function HomeHero({ onDiscovery, operatorsHref = '/team' }: { onDiscovery
                 className="press group inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-navy transition duration-300 hover:bg-navy hover:text-warm-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
                 Start your Discovery
-                <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
               </a>
             </Magnetic>
             <a
@@ -398,7 +389,6 @@ export function HomeHero({ onDiscovery, operatorsHref = '/team' }: { onDiscovery
               className="group inline-flex min-h-11 items-center gap-1 text-sm font-medium text-navy/70 underline decoration-navy/20 underline-offset-4 transition-colors duration-300 hover:text-navy hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
               Meet the operators
-              <ArrowUpRight aria-hidden="true" className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
           </div>
           {/* Where the operators come from: each name settles in after the last */}

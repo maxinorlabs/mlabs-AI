@@ -4,7 +4,7 @@ import { useRef, type CSSProperties, type FocusEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useInView, useScroll, useTransform } from 'motion/react';
-import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { SectionHeader } from '@/components/home/SectionHeader';
 import { Reveal } from '@/components/motion/Reveal';
 import { ENGAGEMENTS, type EngagementId } from '@/lib/engagements';
@@ -19,16 +19,20 @@ const FEATURED: EngagementId = 'partnership';
 
 // Loaded up front, because a card that slides in with an empty photo loses the whole effect.
 const PHOTOS: Record<EngagementId, { src: string; focus: string }> = {
-  discovery: { src: '/images/photos/entry-free-discovery.webp', focus: '46% 45%' },
+  // A light room, so the white wash over it stays white (AI-generated with Codex, 1 Dec 2026).
+  discovery: { src: '/images/photos/entry-discovery-light.webp', focus: '50% 50%' },
   partnership: { src: '/images/photos/entry-free-partnership.webp', focus: '58% 30%' },
   'ai-capability-centre': { src: '/images/photos/entry-free-ai.webp', focus: '50% 45%' },
 };
 
-// Each card's surface. Small text on the orange card is navy, because white on this orange is too faint to read.
+// Each card's surface: the photo fills the whole card and the card's colour lies over it as a wash (client, 1 Dec 2026),
+// with every word on top. Text on the orange card is navy, because white on this orange is too faint to read.
 // `top` is where a card holds: below the header, or higher on a very short window so its button stays on screen.
 const LOOKS = [
   {
     sheet: 'border border-navy/[0.08] bg-white text-navy',
+    wash: 'bg-white/70 group-hover:bg-white/65',
+    photo: '',
     top: 'stack:top-[min(5rem,calc(100svh-28.5rem))]',
     strong: 'text-navy',
     muted: 'text-grey',
@@ -40,6 +44,8 @@ const LOOKS = [
   },
   {
     sheet: 'bg-navy text-warm-white',
+    wash: 'bg-navy/80 group-hover:bg-navy/75',
+    photo: '',
     top: 'stack:top-[min(6rem,calc(100svh-28.5rem))]',
     strong: 'text-warm-white',
     muted: 'text-warm-white/70',
@@ -49,12 +55,16 @@ const LOOKS = [
     link: 'text-warm-white/70 decoration-white/20 hover:text-warm-white hover:decoration-brand',
     cta: 'bg-brand text-white hover:bg-brand/90 focus-visible:outline-brand',
   },
+  // Navy, heading included: white on this orange is about 3:1, navy about 6:1.
   {
-    sheet: 'bg-brand text-white',
+    sheet: 'bg-brand text-navy',
+    wash: 'bg-brand/85 group-hover:bg-brand/80',
+    // The robot photo is dark, which would turn the orange burnt, so it is lightened under the wash first.
+    photo: '[filter:grayscale(1)_contrast(0.5)_brightness(1.8)]',
     top: 'stack:top-[min(7rem,calc(100svh-28.5rem))]',
     strong: 'text-navy',
     muted: 'text-navy',
-    label: 'text-navy/70',
+    label: 'text-navy/80',
     ring: 'bg-navy/15',
     tick: 'bg-white text-brand',
     link: 'text-navy decoration-navy/30 hover:decoration-white',
@@ -129,11 +139,23 @@ function PlanCard({ eng, index, onStart }: { eng: Engagement; index: number; onS
         <motion.article
           style={{ '--covered': covered } as unknown as CSSProperties}
           className={cn(
-            'group grid h-full origin-top overflow-hidden rounded-3xl shadow-[0_-12px_32px_-20px_rgba(11,31,59,0.35)] motion-safe:stack:scale-[var(--covered)] lg:grid-cols-2',
+            'group relative grid h-full origin-top overflow-hidden rounded-3xl shadow-[0_-12px_32px_-20px_rgba(11,31,59,0.35)] motion-safe:stack:scale-[var(--covered)] lg:grid-cols-2',
             look.sheet,
           )}
         >
-          <div className="flex flex-col justify-between gap-5 p-6 lg:p-8">
+          {/* The photo, full bleed behind the whole card, and the card's colour washed over it */}
+          <Image
+            src={PHOTOS[eng.id].src}
+            alt=""
+            fill
+            loading="eager"
+            sizes="(min-width: 1152px) 1152px, 100vw"
+            className={cn('object-cover transition-transform duration-500 ease-out group-hover:scale-105', look.photo)}
+            style={{ objectPosition: PHOTOS[eng.id].focus }}
+          />
+          <div aria-hidden="true" className={cn('absolute inset-0 transition-colors duration-300 ease-out', look.wash)} />
+
+          <div className="relative z-10 flex flex-col justify-between gap-5 p-6 pt-5 lg:p-8">
             <div>
               <p className={cn('text-[11px] font-medium uppercase tracking-[0.22em]', look.label)}>{eng.choice}</p>
               <h3 className="mt-3 text-balance font-display text-3xl font-medium leading-[1.05] tracking-tight md:text-5xl">{eng.name}</h3>
@@ -158,7 +180,6 @@ function PlanCard({ eng, index, onStart }: { eng: Engagement; index: number; onS
                   )}
                 >
                   {eng.cta}
-                  <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-300 group-hover/cta:translate-x-1" />
                 </a>
                 <Link
                   href={eng.insight.href}
@@ -168,31 +189,18 @@ function PlanCard({ eng, index, onStart }: { eng: Engagement; index: number; onS
                   )}
                 >
                   {eng.insight.label}
-                  <ArrowUpRight aria-hidden="true" className="ml-1 inline size-3.5 align-text-bottom" />
                 </Link>
               </div>
             </div>
           </div>
 
-          <div className="relative order-first h-56 overflow-hidden md:h-80 lg:order-none lg:h-auto">
-            <Image
-              src={PHOTOS[eng.id].src}
-              alt=""
-              fill
-              loading="eager"
-              sizes="(min-width: 1024px) 576px, 100vw"
-              className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-              style={{ objectPosition: PHOTOS[eng.id].focus }}
-            />
-            <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-navy via-navy/30 to-navy/0" />
-            <div aria-hidden="true" className="absolute inset-0 bg-navy/20 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100" />
-            <div className="absolute bottom-5 left-6 right-6 text-warm-white transition-transform duration-300 ease-out group-hover:-translate-y-1">
-              {eng.id === FEATURED && (
-                <p className="mb-3 w-fit rounded-full bg-brand px-3 py-1 text-[11px] font-medium uppercase tracking-[0.22em] text-white">Most Popular</p>
-              )}
-              <p className="font-display text-3xl font-medium leading-[1.05] tracking-tight md:text-5xl">{eng.duration}</p>
-              <p className="mt-1 text-sm text-warm-white/80">{eng.model}</p>
-            </div>
+          {/* The plan's length and model, top right, level with the plan's name, with "Most Popular" above them */}
+          <div className="relative z-10 order-first flex flex-col items-start p-6 pb-0 lg:order-none lg:items-end lg:p-8 lg:text-right">
+            {eng.id === FEATURED && (
+              <p className="mb-3 w-fit rounded-full bg-brand px-3 py-1 text-[11px] font-medium uppercase tracking-[0.22em] text-navy">Most Popular</p>
+            )}
+            <p className={cn('font-display text-3xl font-medium leading-[1.05] tracking-tight md:text-5xl', look.strong)}>{eng.duration}</p>
+            <p className={cn('mt-1 text-sm', look.muted)}>{eng.model}</p>
           </div>
         </motion.article>
       </div>
@@ -233,7 +241,6 @@ export function HomeEngagements({ onSelect }: Props) {
             className="group inline-flex min-h-11 items-center gap-2 font-medium text-navy underline decoration-navy/30 underline-offset-4 transition-colors duration-300 hover:text-brand hover:decoration-brand"
           >
             Explore Venture Invest
-            <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </p>
       </div>

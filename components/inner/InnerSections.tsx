@@ -69,6 +69,7 @@ export function PageHero({
   eyebrow,
   headline,
   body,
+  note,
   chips,
   primary,
   secondary,
@@ -78,6 +79,8 @@ export function PageHero({
   eyebrow: string;
   headline: TextPart[];
   body: string;
+  /** A small line under the body, such as who the page is built for. */
+  note?: string;
   /** Short promises shown as small pills under the body. */
   chips?: string[];
   primary: { label: string; href: string };
@@ -92,6 +95,12 @@ export function PageHero({
           <p className="mb-4 animate-rise text-[11px] font-bold uppercase tracking-[0.22em] text-brand">{eyebrow}</p>
           <Headline parts={headline} />
           <p className="mt-5 max-w-xl animate-rise text-pretty text-base font-light leading-relaxed text-grey [animation-delay:420ms]">{body}</p>
+          {note && (
+            <p className="mt-4 flex max-w-xl animate-rise gap-2.5 text-pretty text-sm leading-snug text-navy/70 [animation-delay:470ms]">
+              <span aria-hidden="true" className="mt-[7px] size-1.5 shrink-0 rotate-45 bg-brand" />
+              {note}
+            </p>
+          )}
           {chips && (
             <ul className="mt-6 flex animate-rise flex-wrap gap-2 [animation-delay:470ms]">
               {chips.map((chip) => (

@@ -415,21 +415,21 @@ export function leadNames(sector: Sector) {
 // PENDING: the ten new verticals borrow a related photo until their own are picked from a contact sheet. The ones
 // marked `stand-in` are placeholders only.
 export const SECTOR_PHOTOS: Record<string, { src: string; position?: string }> = {
-  healthcare: { src: '/images/photos/healthcare.webp', position: '64% 40%' },
-  d2c: { src: '/images/photos/d2c-founder.webp', position: '50% 45%' },
-  bfsi: { src: '/images/photos/bfsi-bank.webp', position: '50% 38%' },
-  media: { src: '/images/photos/media-broadcast.webp', position: '62% 22%' },
-  education: { src: '/images/photos/education.webp', position: '55% 40%' },
-  'retail-fashion': { src: '/images/photos/d2c-fashion.webp', position: '50% 40%' }, // stand-in
-  fmcg: { src: '/images/photos/d2c-food.webp', position: '50% 40%' }, // stand-in
-  'b2b-commerce': { src: '/images/photos/scale-store.webp', position: '50% 40%' }, // stand-in
-  'consumer-internet': { src: '/images/photos/bfsi-payments.webp', position: '50% 40%' }, // stand-in
-  'enterprise-saas': { src: '/images/photos/build-team.webp', position: '50% 40%' }, // stand-in
-  'tech-enabled-services': { src: '/images/photos/entry-free-partnership.webp', position: '50% 40%' }, // stand-in
-  'public-sector': { src: '/images/photos/healthcare-public-health.webp', position: '50% 40%' }, // stand-in
-  logistics: { src: '/images/photos/d2c-fashion.webp', position: '30% 50%' }, // stand-in
-  'travel-hospitality': { src: '/images/photos/invest-city.webp', position: '50% 40%' }, // stand-in
-  legaltech: { src: '/images/photos/entry-free-discovery.webp', position: '50% 40%' }, // stand-in
+  healthcare: { src: '/images/photos/healthcare-tech.webp', position: '62% 50%' },
+  d2c: { src: '/images/photos/d2c-tech.webp', position: '50% 40%' },
+  bfsi: { src: '/images/photos/bfsi-tech.webp', position: '50% 40%' },
+  media: { src: '/images/photos/media-tech.webp', position: '50% 40%' },
+  education: { src: '/images/photos/education-tech.webp', position: '50% 40%' },
+  'retail-fashion': { src: '/images/photos/retail-fashion-tech.webp', position: '50% 40%' },
+  fmcg: { src: '/images/photos/fmcg-tech.webp', position: '50% 40%' },
+  'b2b-commerce': { src: '/images/photos/b2b-commerce-tech.webp', position: '50% 40%' },
+  'consumer-internet': { src: '/images/photos/consumer-internet-tech.webp', position: '50% 40%' },
+  'enterprise-saas': { src: '/images/photos/enterprise-saas-tech.webp', position: '50% 40%' },
+  'tech-enabled-services': { src: '/images/photos/tech-enabled-services-tech.webp', position: '50% 40%' },
+  'public-sector': { src: '/images/photos/public-sector-tech.webp', position: '50% 40%' },
+  logistics: { src: '/images/photos/logistics-tech.webp', position: '50% 40%' },
+  'travel-hospitality': { src: '/images/photos/travel-hospitality-tech.webp', position: '50% 40%' },
+  legaltech: { src: '/images/photos/legaltech-tech.webp', position: '50% 40%' },
 };
 
 // Every sector is live since the content refresh. Kept for the older Home experiments that still import it.
