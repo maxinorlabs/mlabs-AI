@@ -40,11 +40,15 @@ import { cn } from '@/lib/utils';
 
 type Sel = { r: number; c: number } | null;
 
+// A tile line written for the tile where the description's first sentence runs long and breaks the "From … to …" set.
+// Proposed 2 Dec 2026, awaiting Shilpa's sign-off.
+const TILE_LINES: Record<string, string> = { 'People & Org': 'From first hires to leadership teams.' };
+
 export const ITEMS = CAPABILITIES.map((cap) => {
   const d = DETAIL.find((x) => x.path === cap.href);
   // The named operators who lead the capability, with their portraits. "Maxinor Team" has no portrait.
   const leads: Lead[] = (d?.operatorLinks ?? []).map((link) => ({ name: link.name, image: benchMember(link.name)?.image }));
-  return { ...cap, tagline: (d?.description ?? '').split(/(?<=\.)\s/)[0], leads };
+  return { ...cap, tagline: TILE_LINES[cap.name] ?? (d?.description ?? '').split(/(?<=\.)\s/)[0], leads };
 });
 const SECTOR_INFO = SECTORS.map((s) => ({ ...s, line: SECTOR_DATA.find((d) => d.name === s.name)?.sector ?? '' }));
 const COLS = ITEMS.length;
@@ -1038,6 +1042,7 @@ export function Tile({
   panelClass,
   autoplay = true,
   relay,
+  wide,
 }: {
   item: TileItem;
   still: boolean;
@@ -1049,6 +1054,8 @@ export function Tile({
   autoplay?: boolean;
   // This tile's turn in the section's relay, when the relay is on.
   relay?: Relay;
+  // On large screens the panel sits on the left and the words beside it, for a tile spanning the whole grid.
+  wide?: boolean;
 }) {
   const href = item.href ?? '';
   const Drawing = drawing ?? (SHOW_PRODUCT_PANELS ? VIGNETTE : FLIP_BOOKS)[href];
@@ -1237,12 +1244,12 @@ export function Tile({
 
   const body = (
     <>
-      <div ref={well} aria-hidden="true" onPointerMove={follow} onPointerLeave={() => leave()} style={PANEL_DOTS} className={cn('relative overflow-hidden rounded-xl bg-[#EFF1F3]', panelClass ?? (tall ? 'h-56 shrink-0' : SHOW_PRODUCT_PANELS ? cn('flex-1', TALL_TILES.includes(href) ? 'min-h-56' : 'min-h-36') : 'h-36 shrink-0'))}>
+      <div ref={well} aria-hidden="true" onPointerMove={follow} onPointerLeave={() => leave()} style={PANEL_DOTS} className={cn('relative overflow-hidden rounded-xl bg-[#EFF1F3]', wide && 'lg:w-1/3', panelClass ?? (tall ? 'h-56 shrink-0' : SHOW_PRODUCT_PANELS ? cn('flex-1', TALL_TILES.includes(href) ? 'min-h-56' : 'min-h-36') : 'h-36 shrink-0'))}>
         {Drawing && <Drawing {...scrub} />}
         {relay?.on && <HoldBar turn={relay.turn} holdMs={relay.holdMs} track="bg-navy/10" className="inset-x-0 bottom-0" />}
       </div>
       {/* No arrow since 30 Nov 2026: the client asked for the arrows off the tiles. */}
-      <div className="flex min-w-0 flex-1 flex-col px-3 pb-2.5 pt-3.5">
+      <div className={cn('flex min-w-0 flex-1 flex-col px-3 pb-2.5 pt-3.5', wide && 'lg:justify-center lg:px-6 lg:py-4')}>
         <h3 className="font-display text-[17px] font-medium leading-tight tracking-tight">{item.name}</h3>
         <p className="mt-1 text-pretty text-sm leading-snug text-grey/80">{item.tagline}</p>
         {item.leads && item.leads.length > 0 && (
@@ -1269,7 +1276,11 @@ export function Tile({
       href={item.href}
       onFocus={play}
       data-relay={relay?.on ? 'on' : undefined}
-      className="tile press group/tile flex flex-1 flex-col rounded-2xl border border-navy/[0.08] bg-white p-1.5 transition-[border-color,box-shadow,scale] duration-300 hover:border-navy/20 hover:shadow-[0_22px_44px_-30px_rgba(11,31,59,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:border-navy/20"
+      className={cn(
+        'tile press group/tile flex flex-1 flex-col rounded-2xl',
+        wide && 'lg:flex-row',
+        'border border-navy/[0.08] bg-white p-1.5 transition-[border-color,box-shadow,scale] duration-300 hover:border-navy/20 hover:shadow-[0_22px_44px_-30px_rgba(11,31,59,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:border-navy/20',
+      )}
     >
       {body}
     </Link>
@@ -1411,13 +1422,19 @@ const subscribeFine = (change: () => void) => {
 };
 const readFine = () => window.matchMedia(FINE_POINTER).matches;
 
-// Reading order for the relay: down each column, then on to the next.
-const RELAY_ORDER = GROUPS.flatMap((g) => ITEMS.filter((it) => it.group === g.id).map((it) => it.name));
+// Finance & Accounting runs through every stage (books, board reporting, the data room), so it spans the three columns
+// as one wide tile under them, instead of hanging alone on a fourth row under Scale (2 Dec 2026).
+const ACROSS = 'Finance & Accounting';
+const inColumn = (group: string) => ITEMS.filter((it) => it.group === group && it.name !== ACROSS);
+const ACROSS_ITEM = ITEMS.find((it) => it.name === ACROSS);
 
-// On large screens the three columns share one set of rows (a subgrid): the label, a row per tile, then the closing
-// link. So tiles side by side are always the same size, and the three closing links share the last row, level with
-// each other (30 Nov 2026), even when a column has fewer tiles.
-const COLUMN_ROWS = Math.max(...GROUPS.map((g) => ITEMS.filter((it) => it.group === g.id).length)) + 2;
+// Reading order for the relay: down each column, then on to the next, and the wide tile last.
+const RELAY_ORDER = [...GROUPS.flatMap((g) => inColumn(g.id).map((it) => it.name)), ...(ACROSS_ITEM ? [ACROSS] : [])];
+
+// On large screens the three columns share one set of rows (a subgrid): the label, then a row per tile. So tiles side
+// by side are always the same size. The closing links sit in their own row under the wide tile, level with each other
+// (30 Nov 2026); on phones each stays at the foot of its column.
+const COLUMN_ROWS = Math.max(...GROUPS.map((g) => inColumn(g.id).length)) + 1;
 
 // `labelOnly` keeps just the small label above each column (Home, picked 30 Nov 2026), while `detail` still points the
 // labels and the closing links at the venture pages.
@@ -1466,14 +1483,14 @@ export function CapabilityColumns({ detail, labelOnly }: { detail?: Record<strin
               }
             />
             <div className="grid gap-4 sm:grid-cols-2 lg:contents">
-              {ITEMS.filter((it) => it.group === g.id).map((it, j) => (
+              {inColumn(g.id).map((it, j) => (
                 <Tile key={it.name} item={it} still={!!reduceMotion} column={i} autoplay={!relayRuns && i === 0 && j === 0} relay={relayFor(it.name)} />
               ))}
             </div>
             {more && (
               <Link
                 href={more.href}
-                className="press relative before:absolute before:-inset-x-2 before:-inset-y-3 mt-4 inline-flex lg:row-[-2/-1] items-center gap-1.5 self-start text-sm font-semibold text-navy underline decoration-navy/20 underline-offset-4 transition duration-300 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                className="press relative before:absolute before:-inset-x-2 before:-inset-y-3 mt-4 inline-flex lg:hidden items-center gap-1.5 self-start text-sm font-semibold text-navy underline decoration-navy/20 underline-offset-4 transition duration-300 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
                 {more.cta}
               </Link>
@@ -1481,6 +1498,31 @@ export function CapabilityColumns({ detail, labelOnly }: { detail?: Record<strin
           </Reveal>
         );
       })}
+      {ACROSS_ITEM && (
+        <Reveal className="flex flex-col lg:col-span-3">
+          <p className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-navy/55">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
+            Across every stage
+          </p>
+          <Tile item={ACROSS_ITEM} still={!!reduceMotion} column={GROUPS.length} autoplay={false} relay={relayFor(ACROSS)} wide />
+        </Reveal>
+      )}
+      {detail && (
+        <div className="hidden lg:col-span-3 lg:grid lg:grid-cols-3 lg:gap-5">
+          {GROUPS.map((g) => {
+            const more = detail[g.id];
+            return more ? (
+              <Link
+                key={g.id}
+                href={more.href}
+                className="press relative inline-flex items-center gap-1.5 self-start justify-self-start text-sm font-semibold text-navy underline decoration-navy/20 underline-offset-4 transition duration-300 before:absolute before:-inset-x-2 before:-inset-y-3 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              >
+                {more.cta}
+              </Link>
+            ) : null;
+          })}
+        </div>
+      )}
     </div>
   );
 }
